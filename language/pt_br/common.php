@@ -8,6 +8,9 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 $lang = array_merge($lang ?? [], [
+	'AL_MAGIC_HAVE_TOKEN' => 'Já recebi o e-mail e tenho um token',
+	'AL_OTP_NEW' => 'Pedir outro código',
+	'AL_TOTP_ENTER_CODE' => 'Esta conta usa autenticação em dois fatores. Informe sua senha e o código do aplicativo autenticador (ou um código de recuperação) para entrar.',
 	'AL_LOGIN_ALT' => 'Ou entre com:',
 	'AL_BACK_TO_LOGIN' => 'Voltar para o login',
 	'AL_PK_LOGIN_TITLE' => 'Entrar com chave de acesso (Passkey)',

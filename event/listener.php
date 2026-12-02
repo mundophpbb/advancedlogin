@@ -46,7 +46,15 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 		$event['autologin'] = false;
-		$code = $request->variable('al_totp_code', '', false, \phpbb\request\request_interface::POST);
+		$code = trim($request->variable('al_totp_code', '', false, \phpbb\request\request_interface::POST));
+		if ($code === '')
+		{
+			// Password was right but no code was sent (e.g. quick login on the index): ask for it
+			// without spending one of the limited code attempts.
+			$this->language->add_lang('common', 'mundophpbb/advancedlogin');
+			$event['login'] = ['status' => LOGIN_ERROR_PASSWORD, 'error_msg' => 'AL_TOTP_ENTER_CODE', 'user_row' => ['user_id' => ANONYMOUS]];
+			return;
+		}
 		$method = $service::normalize_recovery($code) !== false ? 'recovery' : 'totp';
 		$accepted = $this->magic->allow('totp-login', (string) $id, 5, 300) && ($method === 'totp' ? $service->verify($id, $code) : $service->consume_recovery($id, $code));
 		if ($accepted && $method === 'recovery')

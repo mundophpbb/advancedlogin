@@ -75,7 +75,10 @@ class magic
 				}
 			}
 		}
-		$template->assign_vars(['U_MAGIC_ACTION' => $helper->route('mundophpbb_advancedlogin_magic'), 'MAGIC_MESSAGE' => $message ? $language->lang($message) : '']);
+		$template->assign_vars([
+			'U_MAGIC_ACTION' => $helper->route('mundophpbb_advancedlogin_magic'),
+			'MAGIC_MESSAGE' => $message ? $language->lang($message) : '',
+		]);
 		$response = $helper->render('advancedlogin_magic.html', $language->lang('AL_MAGIC_TITLE'));
 		$response->headers->set('Cache-Control', 'no-store, private');
 		$response->headers->set('Referrer-Policy', 'no-referrer');

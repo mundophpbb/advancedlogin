@@ -76,7 +76,11 @@ class otp
 				}
 			}
 		}
-		$template->assign_vars(['U_OTP_ACTION' => $helper->route('mundophpbb_advancedlogin_otp'), 'OTP_CHALLENGE' => $challenge, 'OTP_MESSAGE' => $message ? $language->lang($message) : '']);
+		$template->assign_vars([
+			'U_OTP_ACTION' => $helper->route('mundophpbb_advancedlogin_otp'),
+			'OTP_CHALLENGE' => $challenge,
+			'OTP_MESSAGE' => $message ? $language->lang($message) : '',
+		]);
 		$response = $helper->render('advancedlogin_otp.html', $language->lang('AL_OTP_TITLE'));
 		$response->headers->set('Cache-Control', 'no-store, private');
 		$response->headers->set('Referrer-Policy', 'no-referrer');
