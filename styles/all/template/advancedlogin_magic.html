@@ -1,0 +1,29 @@
+{% INCLUDE 'overall_header.html' %}
+<div class="al-auth">
+<div class="panel bg3 al-hero-panel">
+	<div class="inner">
+		<span class="al-hero-panel-icon" aria-hidden="true"><i class="icon fa-envelope fa-fw"></i></span>
+		<div class="al-hero-panel-text">
+			<h2 class="al-hero-panel-title">{{ lang('AL_MAGIC_TITLE') }}</h2>
+		</div>
+	</div>
+</div>
+{% INCLUDEJS '@mundophpbb_advancedlogin/magic.js' %}
+{% if MAGIC_MESSAGE %}<div class="panel bg3"><div class="inner"><p role="status"><strong>{{ MAGIC_MESSAGE }}</strong></p></div></div>{% endif %}
+<form method="post" action="{{ U_MAGIC_ACTION }}" id="al-magic-request">
+<div class="panel"><div class="inner">
+<h3>1. {{ lang('AL_MAGIC_REQUEST') }}</h3><p>{{ lang('AL_MAGIC_REQUEST_EXPLAIN') }}</p>
+<fieldset class="fields1"><dl><dt><label for="al-email">{{ lang('EMAIL_ADDRESS') }}{{ lang('COLON') }}</label></dt><dd><input type="email" name="email" id="al-email" class="inputbox autowidth" size="40" maxlength="254" autocomplete="email" required></dd></dl></fieldset>
+<fieldset class="submit-buttons"><input type="submit" name="magic_request" class="button1" value="{{ lang('AL_MAGIC_SEND') }}"> {{ S_FORM_TOKEN }}</fieldset>
+</div></div>
+</form>
+<form method="post" action="{{ U_MAGIC_ACTION }}" id="al-magic-redeem">
+<div class="panel"><div class="inner">
+<h3>2. {{ lang('AL_MAGIC_CONFIRM') }}</h3><p>{{ lang('AL_MAGIC_CONFIRM_EXPLAIN') }}</p>
+<fieldset class="fields1"><dl><dt><label for="al-token">{{ lang('AL_MAGIC_TOKEN') }}{{ lang('COLON') }}</label></dt><dd><input type="text" name="token" id="al-token" class="inputbox autowidth al-mono-input" size="40" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" required></dd></dl></fieldset>
+<fieldset class="submit-buttons"><input type="submit" name="magic_redeem" class="button1" value="{{ lang('LOGIN') }}"> {{ S_FORM_TOKEN }}</fieldset>
+</div></div>
+</form>
+{% if not S_USER_LOGGED_IN %}<p class="al-back"><a class="button" href="{{ U_LOGIN_LOGOUT }}"><i class="icon fa-chevron-left fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_BACK_TO_LOGIN') }}</span></a></p>{% endif %}
+</div>
+{% INCLUDE 'overall_footer.html' %}

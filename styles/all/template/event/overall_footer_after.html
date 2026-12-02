@@ -1,0 +1,23 @@
+{% if S_ADVANCEDLOGIN and not S_ADMIN_AUTH %}
+<span id="advancedlogin-label" hidden>{{ lang('ADVANCEDLOGIN_IDENTIFIER') }}</span>
+{% INCLUDEJS '@mundophpbb_advancedlogin/advancedlogin.js' %}
+{% endif %}
+{% if S_AL_TOTP or S_AL_PASSKEY or S_AL_MAGIC or S_AL_GITHUB or S_AL_DISCORD or S_AL_GOOGLE or S_AL_OTP %}
+<div id="al-login-options" hidden data-alt="{{ lang('AL_LOGIN_ALT')|e('html_attr') }}" data-totp="{% if S_AL_TOTP %}1{% else %}0{% endif %}" data-code="{{ lang('AL_TOTP_CODE')|e('html_attr') }}" data-hint="{{ lang('AL_TOTP_LOGIN_HINT')|e('html_attr') }}">
+{% if not S_ADMIN_AUTH and not S_USER_LOGGED_IN %}
+{% if S_AL_PASSKEY %}<a class="button" href="{{ U_AL_PASSKEY }}"><i class="icon fa-key fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_PK_LOGIN_TITLE') }}</span></a>{% endif %}
+{% if S_AL_MAGIC %}<a class="button" href="{{ U_AL_MAGIC }}"><i class="icon fa-envelope fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_MAGIC_TITLE') }}</span></a>{% endif %}
+{% if S_AL_OTP %}<a class="button" href="{{ U_AL_OTP }}"><i class="icon fa-hashtag fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_OTP_TITLE') }}</span></a>{% endif %}
+{% if S_AL_GITHUB %}<a class="button" href="{{ U_AL_GITHUB }}"><i class="icon fa-github fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_GITHUB_TITLE') }}</span></a>{% endif %}
+{% if S_AL_DISCORD %}<a class="button" href="{{ U_AL_DISCORD }}"><i class="icon fa-comments fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_DISCORD_TITLE') }}</span></a>{% endif %}
+{% if S_AL_GOOGLE %}<a class="button" href="{{ U_AL_GOOGLE }}"><i class="icon fa-google fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_GOOGLE_TITLE') }}</span></a>{% endif %}
+{% endif %}
+</div>
+{% INCLUDEJS '@mundophpbb_advancedlogin/totp.js' %}
+{% endif %}
+
+{% if S_USER_LOGGED_IN and not S_ADMIN_AUTH and (S_AL_GOOGLE or S_AL_GITHUB or S_AL_DISCORD) %}<p class="al-link-accounts">
+{% if S_AL_GITHUB %}<a class="button" href="{{ U_AL_GITHUB }}"><i class="icon fa-github fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_GITHUB_LINK') }}</span></a>{% endif %}
+{% if S_AL_DISCORD %}<a class="button" href="{{ U_AL_DISCORD }}"><i class="icon fa-comments fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_DISCORD_LINK') }}</span></a>{% endif %}
+{% if S_AL_GOOGLE %}<a class="button" href="{{ U_AL_GOOGLE }}"><i class="icon fa-google fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_GOOGLE_LINK') }}</span></a>{% endif %}
+</p>{% endif %}

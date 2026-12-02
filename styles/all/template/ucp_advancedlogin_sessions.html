@@ -1,0 +1,28 @@
+<!-- INCLUDE ucp_header.html -->
+<h2>{{ lang('UCP_AL_SESSIONS') }}</h2>
+<div class="panel"><div class="inner">
+<p>{{ lang('AL_SESSIONS_EXPLAIN') }}</p>
+{% if S_AL_REVOKED %}<p class="success">{{ lang('AL_REVOKED') }}</p>{% endif %}
+{% if S_AL_TRUNCATED %}<p>{{ lang('AL_TRUNCATED') }}</p>{% endif %}
+{% for al_session in loops.al_session %}
+<div class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %}">
+<strong>{% if al_session.S_CURRENT %}{{ lang('AL_CURRENT') }}{% else %}{{ lang('AL_REMOTE') }}{% endif %}</strong>
+<dl><dt>{{ lang('AL_BROWSER') }}</dt><dd>{{ al_session.BROWSER|e('html') }}</dd><dt>{{ lang('AL_IP') }}</dt><dd>{{ al_session.IP|e('html') }}</dd><dt>{{ lang('AL_START') }}</dt><dd>{{ al_session.START }}</dd><dt>{{ lang('AL_ACTIVITY') }}</dt><dd>{{ al_session.ACTIVITY }}</dd><dt>{{ lang('AL_AUTOLOGIN') }}</dt><dd>{% if al_session.S_AUTOLOGIN %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</dd></dl>
+{% if not al_session.S_CURRENT %}
+<form method="post" action="{{ U_ACTION }}">
+<p>{{ lang('AL_REVOKE_ONE_EXPLAIN') }}</p>
+<label><input type="checkbox" name="confirm_revoke" value="1" required> {{ lang('AL_CONFIRM') }}</label>
+<input type="hidden" name="revoke_one" value="{{ al_session.SELECTOR }}"><input type="submit" class="button2" value="{{ lang('AL_REVOKE_ONE')|e('html_attr') }}">{{ S_FORM_TOKEN }}
+</form>
+{% endif %}
+</div>
+{% else %}<p>{{ lang('AL_NO_SESSIONS') }}</p>{% endfor %}
+</div></div>
+<form method="post" action="{{ U_ACTION }}">
+<div class="panel"><div class="inner">
+<h3>{{ lang('AL_REVOKE_ALL') }}</h3>
+<p>{{ lang('AL_REVOKE_EXPLAIN') }}</p>
+<label><input type="checkbox" name="confirm_revoke" value="1" required> {{ lang('AL_CONFIRM') }}</label>
+<fieldset class="submit-buttons"><input type="submit" name="revoke_all" value="{{ lang('AL_REVOKE_ALL') }}" class="button1">{{ S_FORM_TOKEN }}</fieldset>
+</div></div></form>
+<!-- INCLUDE ucp_footer.html -->

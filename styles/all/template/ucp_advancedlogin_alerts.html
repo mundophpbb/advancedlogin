@@ -1,0 +1,15 @@
+<!-- INCLUDE ucp_header.html -->
+<h2>{{ lang('UCP_AL_ALERTS') }}</h2>
+<form method="post" action="{{ U_ACTION }}">
+<div class="panel"><div class="inner">
+<p>{{ lang('AL_ALERTS_EXPLAIN') }}</p>
+{% if not S_ALERTS_ENABLED %}<p class="error">{{ lang('AL_ALERTS_UNAVAILABLE') }}</p>{% endif %}
+<fieldset>
+<dl><dt>{{ lang('AL_ALERT_BROWSER') }}</dt><dd><label><input type="checkbox" name="alert_browser" value="1"{% if S_ALERT_BROWSER %} checked{% endif %}> {{ lang('YES') }}</label></dd></dl>
+<dl><dt>{{ lang('AL_ALERT_ACCOUNTS') }}</dt><dd><label><input type="checkbox" name="alert_accounts" value="1"{% if S_ALERT_ACCOUNTS %} checked{% endif %}> {{ lang('YES') }}</label></dd></dl>
+<dl><dt>{{ lang('AL_ALERT_TOTP') }}</dt><dd><label><input type="checkbox" name="alert_totp" value="1"{% if S_ALERT_TOTP %} checked{% endif %}> {{ lang('YES') }}</label></dd></dl>
+<dl><dt>{{ lang('AL_ALERT_RECOVERY') }}</dt><dd><label><input type="checkbox" name="alert_recovery" value="1"{% if S_ALERT_RECOVERY %} checked{% endif %}> {{ lang('YES') }}</label></dd></dl>
+</fieldset></div></div>
+<fieldset class="submit-buttons"><input type="submit" class="button1" name="save_alerts" value="{{ lang('SUBMIT') }}">{{ S_FORM_TOKEN }}</fieldset>
+</form>
+<!-- INCLUDE ucp_footer.html -->

@@ -1,0 +1,27 @@
+<!-- INCLUDE ucp_header.html -->
+<h2>{{ lang('UCP_AL_PASSKEYS') }}</h2>
+<div class="panel"><div class="inner">
+<p>{{ lang('AL_PK_UCP_HELP') }}</p>
+{% if not S_PK_READY %}<p><strong class="al-off">{{ lang('AL_PK_UNAVAILABLE') }}</strong></p>{% endif %}
+{% if S_PK_LIMIT %}<p class="error">{{ lang('AL_PK_LIMIT') }}</p>{% endif %}
+{% if S_PK_READY and not S_PK_STEP %}
+<form method="post" action="{{ U_ACTION }}"><fieldset>
+<dl><dt><label for="pk_start_password">{{ lang('PASSWORD') }}</label></dt><dd><input type="password" id="pk_start_password" name="pk_password" class="inputbox autowidth" autocomplete="current-password" required></dd></dl>
+</fieldset><fieldset class="submit-buttons">{{ S_FORM_TOKEN }}<input type="submit" class="button1" name="pk_start" value="{{ lang('AL_PK_START')|e('html_attr') }}"></fieldset></form>
+{% endif %}
+{% if S_PK_STEP %}
+<form method="post" action="{{ U_ACTION }}" id="al-pk-form" data-options="{{ PK_OPTIONS|e('html_attr') }}" data-error="{{ lang('AL_PK_FAILED')|e('html_attr') }}"><fieldset>
+<dl><dt><label for="pk_label">{{ lang('AL_PK_LABEL') }}</label></dt><dd><input type="text" name="pk_label" id="pk_label" class="inputbox autowidth" maxlength="60" pattern="[A-Za-z0-9 _.-]+" required></dd></dl>
+<dl><dt><label for="pk_finish_password">{{ lang('PASSWORD') }}</label></dt><dd><input type="password" name="pk_password" id="pk_finish_password" class="inputbox autowidth" autocomplete="current-password" required></dd></dl>
+<input type="hidden" name="pk_challenge" value="{{ PK_CHALLENGE }}"><input type="hidden" name="pk_client"><input type="hidden" name="pk_attestation"><input type="hidden" name="pk_finish" value="1">
+</fieldset><fieldset class="submit-buttons">{{ S_FORM_TOKEN }}<input type="submit" class="button1" id="al-pk-create" value="{{ lang('AL_PK_CREATE')|e('html_attr') }}"></fieldset><p id="al-pk-status" class="error" role="status"></p></form>
+{% INCLUDEJS '@mundophpbb_advancedlogin/passkeys.js' %}
+{% endif %}
+{% for row in al_passkey %}
+<div class="panel bg2"><div class="inner">
+<p><strong>{{ row.LABEL|e }}</strong><br><span>{{ row.RP|e }} &bull; {{ row.CREATED }}</span></p>
+{% if S_PK_MANAGE %}<form method="post" action="{{ U_ACTION }}"><fieldset class="fields2"><dl><dt><label>{{ lang('PASSWORD') }}{{ lang('COLON') }}</label></dt><dd><input type="password" name="pk_password" class="inputbox autowidth" autocomplete="current-password" required> {{ S_FORM_TOKEN }}<input type="hidden" name="pk_remove" value="{{ row.HASH }}"><input type="submit" class="button2" value="{{ lang('AL_PK_REMOVE')|e('html_attr') }}"></dd></dl></fieldset></form>{% endif %}
+</div></div>
+{% else %}<p>{{ lang('AL_PK_EMPTY') }}</p>{% endfor %}
+</div></div>
+<!-- INCLUDE ucp_footer.html -->

@@ -1,0 +1,14 @@
+<!-- INCLUDE ucp_header.html -->
+<h2>{{ lang('UCP_AL_DEVICES') }}</h2>
+<div class="panel"><div class="inner">
+<p>{{ lang('AL_DEVICES_EXPLAIN') }}</p>
+{% if not S_AL_DEVICES_ENABLED %}<p>{{ lang('AL_DEVICES_DISABLED') }}</p>{% endif %}
+{% for al_device in loops.al_device %}
+<div class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %}">
+<h3>{% if al_device.S_CURRENT %}{{ lang('AL_DEVICE_CURRENT') }}{% else %}{{ lang('AL_DEVICE_OTHER') }}{% endif %}</h3>
+<dl><dt>{{ lang('AL_BROWSER') }}</dt><dd>{{ al_device.BROWSER|e('html') }}</dd><dt>{{ lang('AL_DEVICE_FIRST') }}</dt><dd>{{ al_device.FIRST }}</dd><dt>{{ lang('AL_DEVICE_LAST') }}</dt><dd>{{ al_device.LAST }}</dd></dl>
+<form method="post" action="{{ U_ACTION }}"><input type="hidden" name="device" value="{{ al_device.HASH|e('html_attr') }}"><input class="button2" type="submit" name="forget" value="{{ lang('AL_DEVICE_FORGET') }}">{{ S_FORM_TOKEN }}</form>
+</div>
+{% else %}<p>{{ lang('AL_DEVICES_EMPTY') }}</p>{% endfor %}
+</div></div>
+<!-- INCLUDE ucp_footer.html -->

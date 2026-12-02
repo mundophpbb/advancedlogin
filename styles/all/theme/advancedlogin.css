@@ -1,0 +1,38 @@
+/* Advanced Login — public pages (same design as Visibility Center 3.1).
+ * Colours come from the active style (panel, bg3, button) so prosilver-based
+ * styles keep their palette; only layout and spacing are defined here.
+ */
+.al-auth { width: 100%; }
+
+/* Hero panel */
+.al-hero-panel { border-radius: 8px; margin-bottom: 12px; }
+.al-hero-panel .inner { display: flex; align-items: center; gap: 14px; }
+.al-hero-panel-icon { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; font-size: 24px; background: rgba(0, 0, 0, 0.06); }
+.al-hero-panel-icon .icon { font-size: inherit; }
+.al-hero-panel-text { min-width: 0; }
+.al-hero-panel .al-hero-panel-title { margin: 0 0 2px; padding: 0; border: 0; font-size: 1.5em; }
+.al-hero-panel p { margin: 0; opacity: 0.85; }
+
+/* Login form additions */
+.al-login-extra { clear: both; margin: 10px 0 4px; }
+.al-login-totp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+.al-login-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.al-login-alt > strong { white-space: nowrap; }
+
+/* Chips (same as Visibility Center discovery filters) */
+.al-chips, .al-link-accounts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.al-chips li { margin: 0; }
+.al-chips .button, .al-link-accounts .button { border-radius: 99px; padding: 3px 12px; font-weight: normal; }
+.al-link-accounts { justify-content: center; margin: 8px 0; }
+
+/* UCP status text */
+.al-on { color: #1e7b45; font-weight: bold; }
+.al-off { color: #66727e; }
+
+@media (max-width: 700px) {
+	.al-hero-panel .inner { align-items: flex-start; }
+	.al-hero-panel-icon { width: 40px; height: 40px; font-size: 20px; }
+}
+.al-mono-input { font-family: Consolas, Menlo, monospace; }
+.al-back { margin: 10px 0; }
+.al-back .button { border-radius: 99px; padding: 3px 12px; font-weight: normal; }

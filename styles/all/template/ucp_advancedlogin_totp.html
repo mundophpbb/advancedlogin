@@ -1,0 +1,28 @@
+<!-- INCLUDE ucp_header.html -->
+<h2>{{ lang('UCP_AL_TOTP') }}</h2>
+<div class="panel"><div class="inner">
+<p>{{ lang('AL_TOTP_EXPLAIN') }}</p>
+<p><strong class="{% if S_TOTP_ACTIVE %}al-on{% else %}al-off{% endif %}">{% if S_TOTP_ACTIVE %}{{ lang('AL_TOTP_ACTIVE') }}{% else %}{{ lang('AL_TOTP_INACTIVE') }}{% endif %}</strong></p>
+{% if S_TOTP_ACTIVE %}<p>{{ lang('AL_RECOVERY_REMAINING') }}: {{ AL_RECOVERY_COUNT }}</p><p>{{ lang('AL_RECOVERY_EXPLAIN') }}</p>{% endif %}
+{% if S_AL_RECOVERY_NEW %}<div class="panel"><p><strong>{{ lang('AL_RECOVERY_SAVE') }}</strong></p><ul id="al-recovery-codes">{% for row in al_recovery %}<li><code>{{ row.CODE }}</code></li>{% endfor %}</ul><div id="al-recovery-actions" hidden>
+<input type="button" class="button2" id="al-copy-codes" value="{{ lang('AL_RECOVERY_COPY')|e('html_attr') }}">
+<input type="button" class="button2" id="al-download-codes" value="{{ lang('AL_RECOVERY_DOWNLOAD')|e('html_attr') }}">
+<p id="al-recovery-status" role="status" data-success="{{ lang('AL_RECOVERY_COPIED') }}" data-error="{{ lang('AL_RECOVERY_COPY_FAILED') }}"></p>
+<p>{{ lang('AL_RECOVERY_FILE_WARNING') }}</p></div>
+{% INCLUDEJS '@mundophpbb_advancedlogin/recovery.js' %}
+</div>{% endif %}
+{% if S_TOTP_READY and (S_TOTP_ACTIVE or S_TOTP_ENROLL) %}
+<form method="post" action="{{ U_ACTION }}">
+{% if not S_TOTP_ACTIVE %}
+<div id="al-totp-qr" hidden data-uri="{{ AL_QR_URI|e('html_attr') }}" data-label="{{ lang('AL_TOTP_QR_LABEL')|e('html_attr') }}"><p>{{ lang('AL_TOTP_QR_SCAN') }}</p></div>
+{% INCLUDEJS '@mundophpbb_advancedlogin/totp_qr.js' %}
+<p>{{ lang('AL_TOTP_ENROLL_EXPIRY') }}</p><p>{{ lang('AL_TOTP_MANUAL') }} <strong>{{ AL_BASE32 }}</strong></p><input type="hidden" name="al_secret" value="{{ AL_SECRET }}"><input type="hidden" name="al_expires" value="{{ AL_EXPIRES }}"><input type="hidden" name="al_signature" value="{{ AL_SIGNATURE }}">{% endif %}
+<fieldset>
+<dl><dt><label for="al_password">{{ lang('PASSWORD') }}</label></dt><dd><input type="password" name="al_password" id="al_password" autocomplete="current-password" required></dd></dl>
+<dl><dt><label for="al_totp_code">{% if S_TOTP_ACTIVE %}{{ lang('AL_RECOVERY_FIELD') }}{% else %}{{ lang('AL_TOTP_CODE') }}{% endif %}</label></dt><dd><input type="text" name="al_totp_code" id="al_totp_code" autocomplete="one-time-code" {% if S_TOTP_ACTIVE %}maxlength="35"{% else %}inputmode="numeric" maxlength="6" pattern="[0-9]{6}"{% endif %} required></dd></dl>
+</fieldset>
+<fieldset class="submit-buttons">{{ S_FORM_TOKEN }}{% if S_TOTP_ACTIVE %}<input type="submit" class="button1" name="remove" value="{{ lang('AL_TOTP_REMOVE') }}"> <input type="submit" class="button2" name="recovery" value="{{ lang('AL_RECOVERY_GENERATE') }}">{% else %}<input type="submit" class="button1" name="enroll" value="{{ lang('AL_TOTP_ENABLE') }}">{% endif %}</fieldset>
+</form>
+{% else %}<p>{{ lang('AL_TOTP_UNAVAILABLE') }}</p>{% endif %}
+</div></div>
+<!-- INCLUDE ucp_footer.html -->

@@ -1,0 +1,27 @@
+{% INCLUDE 'overall_header.html' %}
+<div class="al-auth">
+<div class="panel bg3 al-hero-panel">
+	<div class="inner">
+		<span class="al-hero-panel-icon" aria-hidden="true"><i class="icon fa-google fa-fw"></i></span>
+		<div class="al-hero-panel-text">
+			<h2 class="al-hero-panel-title">{{ lang('AL_GOOGLE_TITLE') }}</h2>
+			<p>{{ lang('AL_GOOGLE_EXPLAIN') }}</p>
+		</div>
+	</div>
+</div>
+<div class="panel"><div class="inner">
+<form method="post" action="{{ U_GOOGLE_ACTION }}">
+{% if S_GOOGLE_LINKED %}<p><strong>{{ lang('AL_GOOGLE_LINKED') }}</strong></p>{% endif %}
+<fieldset class="fields1">
+{% if not S_GOOGLE_GUEST %}<dl><dt><label for="google-password">{{ lang('PASSWORD') }}{{ lang('COLON') }}</label></dt><dd><input id="google-password" name="password" type="password" class="inputbox autowidth" autocomplete="current-password" required></dd></dl>{% endif %}
+</fieldset>
+<fieldset class="submit-buttons">
+{% if S_GOOGLE_LINKED %}<input type="submit" class="button2" name="google_unlink" value="{{ lang('AL_GOOGLE_UNLINK')|e('html_attr') }}">{% else %}<input type="submit" class="button1" name="google_start" value="{% if S_GOOGLE_GUEST %}{{ lang('AL_GOOGLE_TITLE')|e('html_attr') }}{% else %}{{ lang('AL_GOOGLE_LINK')|e('html_attr') }}{% endif %}">{% endif %}
+{{ S_FORM_TOKEN }}
+</fieldset>
+</form>
+</div></div>
+{% if U_AL_ACCOUNTS %}<p class="al-back"><a class="button" href="{{ U_AL_ACCOUNTS }}"><i class="icon fa-chevron-left fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_ACCOUNTS_RETURN') }}</span></a></p>{% endif %}
+{% if not S_USER_LOGGED_IN %}<p class="al-back"><a class="button" href="{{ U_LOGIN_LOGOUT }}"><i class="icon fa-chevron-left fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_BACK_TO_LOGIN') }}</span></a></p>{% endif %}
+</div>
+{% INCLUDE 'overall_footer.html' %}

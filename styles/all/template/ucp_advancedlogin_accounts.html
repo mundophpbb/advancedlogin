@@ -1,0 +1,15 @@
+<!-- INCLUDE ucp_header.html -->
+<h2>{{ lang('UCP_AL_ACCOUNTS') }}</h2>
+<div class="panel"><div class="inner">
+<p>{{ lang('AL_ACCOUNTS_EXPLAIN') }}</p>
+{% if not S_AL_ELIGIBLE %}<p class="error">{{ lang('AL_ACCOUNT_RESTRICTED') }}</p>{% endif %}
+{% for al_provider in loops.al_provider %}
+<div class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %}">
+<h3>{{ al_provider.NAME }}</h3>
+<p><strong class="{% if al_provider.S_LINKED %}al-on{% else %}al-off{% endif %}">{% if al_provider.S_LINKED %}{{ lang('AL_ACCOUNT_LINKED') }}{% else %}{{ lang('AL_ACCOUNT_UNLINKED') }}{% endif %}</strong></p>
+{% if not al_provider.S_AVAILABLE %}<p>{{ lang('AL_ACCOUNT_UNAVAILABLE') }}</p>{% endif %}
+{% if al_provider.S_CAN_MANAGE %}<p><a class="button" href="{{ al_provider.U_MANAGE }}">{% if al_provider.S_LINKED %}{{ lang('AL_ACCOUNT_MANAGE') }}{% else %}{{ lang('AL_ACCOUNT_LINK') }}{% endif %}</a></p>{% endif %}
+</div>
+{% endfor %}
+</div></div>
+<!-- INCLUDE ucp_footer.html -->
