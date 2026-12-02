@@ -36,3 +36,7 @@
 .al-mono-input { font-family: Consolas, Menlo, monospace; }
 .al-back { margin: 10px 0; }
 .al-back .button { border-radius: 99px; padding: 3px 12px; font-weight: normal; }
+.al-token-box { padding: 0; }
+.al-token-box > .al-token-summary { cursor: pointer; padding: 8px 10px; font-weight: bold; }
+.al-token-box[open] > .al-token-summary { border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.al-token-box .inner { padding: 5px 10px; }

@@ -9,7 +9,11 @@
 		if (!password || !form.querySelector('[name="login"]') || form.querySelector('[name="al_totp_code"]')) { return; }
 		var holder = document.createElement('div');
 		holder.className = 'al-login-extra';
-		if (totp) {
+		// The authenticator field belongs to the full login page only. The index quick-login box
+		// (prosilver "headerspace" form) posts to ucp.php?mode=login, which shows the full form
+		// with the field when an account needs a code.
+		var quick = form.classList && form.classList.contains('headerspace');
+		if (totp && !quick) {
 			var wrap = document.createElement('div');
 			wrap.className = 'al-login-totp';
 			var label = document.createElement('label');

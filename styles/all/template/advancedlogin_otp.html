@@ -9,22 +9,24 @@
 	</div>
 </div>
 {% if OTP_MESSAGE %}<div class="panel bg3"><div class="inner"><p role="status"><strong>{{ OTP_MESSAGE }}</strong></p></div></div>{% endif %}
-<form method="post" action="{{ U_OTP_ACTION }}" id="al-otp-request">
+{% if not OTP_CHALLENGE %}<form method="post" action="{{ U_OTP_ACTION }}" id="al-otp-request">
 <div class="panel"><div class="inner">
-<h3>1. {{ lang('AL_OTP_REQUEST') }}</h3><p>{{ lang('AL_OTP_REQUEST_EXPLAIN') }}</p>
+<h3>1. {{ lang('AL_OTP_REQUEST') }}</h3>
+<p>{{ lang('AL_OTP_REQUEST_EXPLAIN') }}</p>
 <fieldset class="fields1"><dl><dt><label for="al-email">{{ lang('EMAIL_ADDRESS') }}{{ lang('COLON') }}</label></dt><dd><input type="email" name="email" id="al-email" class="inputbox autowidth" size="40" maxlength="254" autocomplete="email" required></dd></dl></fieldset>
-<fieldset class="submit-buttons"><input type="submit" name="otp_request" class="{% if OTP_CHALLENGE %}button2{% else %}button1{% endif %}" value="{{ lang('AL_OTP_SEND') }}"> {{ S_FORM_TOKEN }}</fieldset>
+<fieldset class="submit-buttons"><input type="submit" name="otp_request" class="button1" value="{{ lang('AL_OTP_SEND')|e('html_attr') }}"> {{ S_FORM_TOKEN }}</fieldset>
 </div></div>
-</form>
+</form>{% endif %}
 {% if OTP_CHALLENGE %}
 <form method="post" action="{{ U_OTP_ACTION }}" id="al-otp-redeem">
 <input type="hidden" name="challenge" value="{{ OTP_CHALLENGE }}">
 <div class="panel"><div class="inner">
 <h3>2. {{ lang('AL_OTP_CONFIRM') }}</h3><p>{{ lang('AL_OTP_CONFIRM_EXPLAIN') }}</p>
-<fieldset class="fields1"><dl><dt><label for="al-token">{{ lang('AL_OTP_CODE') }}{{ lang('COLON') }}</label></dt><dd><input type="text" name="code" id="al-token" class="inputbox autowidth" size="10" maxlength="20" inputmode="numeric" autocomplete="one-time-code" required autofocus></dd></dl></fieldset>
-<fieldset class="submit-buttons"><input type="submit" name="otp_redeem" class="button1" value="{{ lang('LOGIN') }}"> {{ S_FORM_TOKEN }}</fieldset>
+<fieldset class="fields1"><dl><dt><label for="al-token">{{ lang('AL_OTP_CODE') }}{{ lang('COLON') }}</label></dt><dd><input type="text" name="code" id="al-token" class="inputbox autowidth al-mono-input" size="10" maxlength="20" inputmode="numeric" autocomplete="one-time-code" required autofocus></dd></dl></fieldset>
+<fieldset class="submit-buttons"><input type="submit" name="otp_redeem" class="button1" value="{{ lang('LOGIN')|e('html_attr') }}"> {{ S_FORM_TOKEN }}</fieldset>
 </div></div>
 </form>
+<p class="al-back"><a class="button" href="{{ U_OTP_ACTION }}"><i class="icon fa-refresh fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_OTP_NEW') }}</span></a></p>
 {% endif %}
 {% if not S_USER_LOGGED_IN %}<p class="al-back"><a class="button" href="{{ U_LOGIN_LOGOUT }}"><i class="icon fa-chevron-left fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_BACK_TO_LOGIN') }}</span></a></p>{% endif %}
 </div>

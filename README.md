@@ -1,4 +1,4 @@
-# Advanced Login 2.3.2
+# Advanced Login 2.4.1
 
 A phpBB 3.3.x extension for username or email login. PHP 7.4 or later is required. A migration installs the ACP module and configuration. No core file edits are required.
 

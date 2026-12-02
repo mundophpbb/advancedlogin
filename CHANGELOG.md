@@ -1,3 +1,14 @@
+## 2.4.1
+
+- Magic Link and email code are separate again: each has its own button on the login screen and its own page. The improvements from 2.4.0 are kept (collapsed token step, code step after sending, "Request another code", no authenticator field in the index quick login).
+
+## 2.4.0
+
+- One "Sign in by email" screen when both Magic Link and email code are enabled: the user enters the email once and chooses "Send link" or "Send code". The login screen shows a single "Sign in by email" button instead of two.
+- Magic Link: the token step is collapsed ("I already received the email and have a token") and opens automatically when arriving from the email link or after requesting a link.
+- Email code: the request step is hidden once a code has been sent; "Request another code" starts over.
+- The authenticator code field is no longer added to the index quick-login box. An account with two-factor authentication that signs in there is taken to the full login page with a clear message, without spending one of the limited code attempts.
+
 ## 2.3.2
 
 - Public and UCP pages use phpBB's standard submit buttons (input.button1/button2) instead of <button>, so styles that only style the standard markup show real buttons. Back links are shown as buttons.
