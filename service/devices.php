@@ -45,7 +45,7 @@ class devices
 		}
 		$id = (int) $user->data['user_id'];
 		$table = $table_prefix . 'al_devices';
-		$where = ' WHERE user_id = ' . $id . " AND device_hash = '" . $db->sql_escape($hash) . "'";
+		$where = ' WHERE user_id = ' . (int) $id . " AND device_hash = '" . $db->sql_escape($hash) . "'";
 		$result = $db->sql_query('SELECT last_seen FROM ' . $table . $where);
 		$row = $db->sql_fetchrow($result);
 		$db->sql_freeresult($result);
@@ -58,13 +58,13 @@ class devices
 		{
 			$row = false;
 		}
-		$values = ['last_seen' => time(), 'browser' => substr(preg_replace('/[^\x20-\x7e]/', '', $request->header('User-Agent', '')), 0, 255)];
+		$values = ['last_seen' => time(), 'browser' => substr(preg_replace('/[^\x20-\x7e]/', '', $request->server('HTTP_USER_AGENT', '')), 0, 255)];
 		if ($row)
 		{
 			$db->sql_query('UPDATE ' . $table . ' SET ' . $db->sql_build_array('UPDATE', $values) . $where);
 			return;
 		}
-		$result = $db->sql_query('SELECT COUNT(*) AS total FROM ' . $table . ' WHERE user_id = ' . $id);
+		$result = $db->sql_query('SELECT COUNT(*) AS total FROM ' . $table . ' WHERE user_id = ' . (int) $id);
 		$count = (int) $db->sql_fetchfield('total');
 		$db->sql_freeresult($result);
 		if ($count >= 100)

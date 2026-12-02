@@ -1,3 +1,14 @@
+## 2.4.2
+
+Passkeys: fixes a second account (or a second try) ending with "Passkey sign-in failed" after a registration that seemed to work.
+
+- Registration now checks the password and the passkey name in the first step, before the browser creates anything. The second step is only the confirmation on the device. Before, both were checked after the device had created the passkey, so a mistyped password or name left a passkey on the device that the forum never stored, and signing in with it failed.
+- Clear messages instead of "Reload the page and try again": wrong password, invalid name, too many attempts (wait 5 minutes), registration expired or started in another tab, validation failed, and, at sign-in, a passkey the forum does not know or an account that cannot use passkeys (administrators, moderators, two-step verification).
+- Passkey names may contain accented letters.
+- Browsers that support the WebAuthn Signal API (Chrome and Edge 132+) are told when a passkey is unknown to the forum, and the passkeys page shares the list of valid passkeys, so stray or removed passkeys disappear from the browser's password manager.
+- Password attempts and device confirmations have separate limits, so confirmations no longer use up password attempts.
+- New layout for the UCP passkeys page: each passkey on its own row with its name, creation date and last use, and a Remove button that asks for the password only after it is clicked; registration in its own panel with a Continue button; the device step in a highlighted box with Create passkey and Cancel buttons. Buttons use phpBB's standard `button` class with icons, so they follow the active style.
+
 ## 2.4.1
 
 - Magic Link and email code are separate again: each has its own button on the login screen and its own page. The improvements from 2.4.0 are kept (collapsed token step, code step after sending, "Request another code", no authenticator field in the index quick login).

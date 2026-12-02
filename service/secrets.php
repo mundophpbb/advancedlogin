@@ -7,7 +7,7 @@ namespace mundophpbb\advancedlogin\service;
 
 /**
  * Reads server-side secrets.
- * Order: environment variable, Apache REDIRECT_ copy (SetEnv through mod_rewrite),
+ * Order: server environment (via phpBB request), Apache REDIRECT_ copy (SetEnv through mod_rewrite),
  * constant in phpBB's config.php, then (OAuth client secrets only) a value saved in the ACP.
  * ACP values are encrypted with Sodium using a key derived from ADVANCEDLOGIN_TOTP_KEY,
  * so a database dump alone does not reveal them.
@@ -28,11 +28,7 @@ class secrets
 	{
 		foreach ([$name, 'REDIRECT_' . $name] as $key)
 		{
-			$value = getenv($key);
-			if (!is_string($value) || $value === '')
-			{
-				$value = isset($_SERVER[$key]) && is_string($_SERVER[$key]) ? $_SERVER[$key] : '';
-			}
+			$value = self::server_value($key);
 			if (trim($value) !== '')
 			{
 				return ['env', trim($value)];
@@ -60,6 +56,24 @@ class secrets
 			}
 		}
 		return [null, null];
+	}
+
+	/**
+	 * Server/environment value read through phpBB's request service
+	 * (SetEnv, fastcgi_param, PHP-FPM env[...]). Raw read: secrets must not be HTML-escaped.
+	 */
+	private static function server_value($key)
+	{
+		global $phpbb_container;
+		if (!isset($phpbb_container) || !$phpbb_container->has('request'))
+		{
+			return '';
+		}
+		$request = $phpbb_container->get('request');
+		$value = method_exists($request, 'raw_variable')
+			? $request->raw_variable($key, '', \phpbb\request\request_interface::SERVER)
+			: $request->server($key, '');
+		return is_string($value) ? $value : '';
 	}
 
 	/** @return string|false */

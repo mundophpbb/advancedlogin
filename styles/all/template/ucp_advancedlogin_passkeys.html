@@ -1,27 +1,72 @@
 <!-- INCLUDE ucp_header.html -->
 <h2>{{ lang('UCP_AL_PASSKEYS') }}</h2>
+<div class="al-pk">
 <div class="panel"><div class="inner">
-<p>{{ lang('AL_PK_UCP_HELP') }}</p>
-{% if not S_PK_READY %}<p><strong class="al-off">{{ lang('AL_PK_UNAVAILABLE') }}</strong></p>{% endif %}
-{% if S_PK_LIMIT %}<p class="error">{{ lang('AL_PK_LIMIT') }}</p>{% endif %}
-{% if S_PK_READY and not S_PK_STEP %}
-<form method="post" action="{{ U_ACTION }}"><fieldset>
-<dl><dt><label for="pk_start_password">{{ lang('PASSWORD') }}</label></dt><dd><input type="password" id="pk_start_password" name="pk_password" class="inputbox autowidth" autocomplete="current-password" required></dd></dl>
-</fieldset><fieldset class="submit-buttons">{{ S_FORM_TOKEN }}<input type="submit" class="button1" name="pk_start" value="{{ lang('AL_PK_START')|e('html_attr') }}"></fieldset></form>
-{% endif %}
+	<p>{{ lang('AL_PK_UCP_HELP') }}</p>
+	{% if PK_ERROR %}<p class="error" role="alert">{{ lang(PK_ERROR) }}{% if PK_ORPHAN %} {{ lang('AL_PK_ORPHAN_HINT') }}{% endif %}</p>{% endif %}
+	{% if S_PK_INELIGIBLE %}<p><strong class="al-off">{{ lang('AL_PK_INELIGIBLE') }}</strong></p>
+	{% elseif not S_PK_READY and not S_PK_LIMIT %}<p><strong class="al-off">{{ lang('AL_PK_UNAVAILABLE') }}</strong></p>{% endif %}
+
+	<h3 class="al-pk-heading"><i class="icon fa-key fa-fw" aria-hidden="true"></i> {{ lang('AL_PK_YOUR_KEYS') }}</h3>
+	{% if al_passkey|length %}
+	<ul class="al-pk-list">
+		{% for row in al_passkey %}
+		<li class="al-pk-item">
+			<span class="al-pk-item-icon" aria-hidden="true"><i class="icon fa-key fa-fw"></i></span>
+			<div class="al-pk-item-text">
+				<strong>{{ row.LABEL|e }}</strong>
+				<span class="al-pk-meta">{{ lang('AL_PK_CREATED', row.CREATED) }} &bull; {{ row.LAST_USED ? lang('AL_PK_LAST_USED', row.LAST_USED) : lang('AL_PK_NEVER_USED') }}{% if row.OTHER_RP %} &bull; {{ lang('AL_PK_OTHER_RP', row.OTHER_RP|e) }}{% endif %}</span>
+			</div>
+			{% if S_PK_MANAGE %}
+			<details class="al-pk-remove">
+				<summary class="button" title="{{ lang('AL_PK_REMOVE')|e('html_attr') }}"><i class="icon fa-trash-o fa-fw" aria-hidden="true"></i><span>{{ lang('AL_PK_REMOVE') }}</span></summary>
+				<form method="post" action="{{ U_ACTION }}" class="al-pk-remove-form">
+					<label for="pk_remove_{{ row.HASH }}">{{ lang('AL_PK_REMOVE_PASSWORD') }}</label>
+					<input type="password" id="pk_remove_{{ row.HASH }}" name="pk_password" class="inputbox autowidth" autocomplete="current-password" required>
+					<input type="hidden" name="pk_remove" value="{{ row.HASH }}">{{ S_FORM_TOKEN }}
+					<button type="submit" class="button al-pk-danger"><i class="icon fa-trash-o fa-fw" aria-hidden="true"></i><span>{{ lang('AL_PK_REMOVE_CONFIRM') }}</span></button>
+				</form>
+			</details>
+			{% endif %}
+		</li>
+		{% endfor %}
+	</ul>
+	{% else %}<p class="al-pk-empty">{{ lang('AL_PK_EMPTY') }}</p>{% endif %}
+	{% if S_PK_LIMIT %}<p class="error">{{ lang('AL_PK_LIMIT') }}</p>{% endif %}
+</div></div>
+
 {% if S_PK_STEP %}
-<form method="post" action="{{ U_ACTION }}" id="al-pk-form" data-options="{{ PK_OPTIONS|e('html_attr') }}" data-error="{{ lang('AL_PK_FAILED')|e('html_attr') }}"><fieldset>
-<dl><dt><label for="pk_label">{{ lang('AL_PK_LABEL') }}</label></dt><dd><input type="text" name="pk_label" id="pk_label" class="inputbox autowidth" maxlength="60" pattern="[A-Za-z0-9 _.-]+" required></dd></dl>
-<dl><dt><label for="pk_finish_password">{{ lang('PASSWORD') }}</label></dt><dd><input type="password" name="pk_password" id="pk_finish_password" class="inputbox autowidth" autocomplete="current-password" required></dd></dl>
-<input type="hidden" name="pk_challenge" value="{{ PK_CHALLENGE }}"><input type="hidden" name="pk_client"><input type="hidden" name="pk_attestation"><input type="hidden" name="pk_finish" value="1">
-</fieldset><fieldset class="submit-buttons">{{ S_FORM_TOKEN }}<input type="submit" class="button1" id="al-pk-create" value="{{ lang('AL_PK_CREATE')|e('html_attr') }}"></fieldset><p id="al-pk-status" class="error" role="status"></p></form>
+<div class="panel bg3 al-pk-step"><div class="inner">
+	<span class="al-pk-step-icon" aria-hidden="true"><i class="icon fa-hand-pointer-o fa-fw"></i></span>
+	<form method="post" action="{{ U_ACTION }}" id="al-pk-form" class="al-pk-step-body" data-options="{{ PK_OPTIONS|e('html_attr') }}" data-error="{{ lang('AL_PK_BROWSER_FAILED')|e('html_attr') }}">
+		<h3>{{ lang('AL_PK_STEP_TITLE') }}</h3>
+		<p>{{ lang('AL_PK_STEP_EXPLAIN', PK_LABEL_VALUE|e) }}</p>
+		<input type="hidden" name="pk_label" value="{{ PK_LABEL_VALUE|e }}"><input type="hidden" name="pk_challenge" value="{{ PK_CHALLENGE }}"><input type="hidden" name="pk_id"><input type="hidden" name="pk_client"><input type="hidden" name="pk_attestation"><input type="hidden" name="pk_finish" value="1">{{ S_FORM_TOKEN }}
+		<div class="al-pk-actions">
+			<button type="submit" class="button al-pk-primary" id="al-pk-create"><i class="icon fa-key fa-fw" aria-hidden="true"></i><span>{{ lang('AL_PK_CREATE') }}</span></button>
+			<a class="button" href="{{ U_ACTION }}"><i class="icon fa-times fa-fw" aria-hidden="true"></i><span>{{ lang('CANCEL') }}</span></a>
+		</div>
+		<p id="al-pk-status" class="error" role="status"></p>
+	</form>
+</div></div>
 {% INCLUDEJS '@mundophpbb_advancedlogin/passkeys.js' %}
+{% elseif S_PK_READY %}
+<div class="panel"><div class="inner">
+	<h3 class="al-pk-heading"><i class="icon fa-plus-circle fa-fw" aria-hidden="true"></i> {{ lang('AL_PK_NEW') }}</h3>
+	<form method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<dl><dt><label for="pk_label">{{ lang('AL_PK_LABEL') }}{{ lang('COLON') }}</label><br><span>{{ lang('AL_PK_LABEL_EXPLAIN') }}</span></dt><dd><input type="text" name="pk_label" id="pk_label" class="inputbox autowidth" maxlength="60" value="{{ PK_LABEL_VALUE|e }}" autocomplete="off" required></dd></dl>
+			<dl><dt><label for="pk_start_password">{{ lang('AL_PK_CURRENT_PASSWORD') }}{{ lang('COLON') }}</label></dt><dd><input type="password" id="pk_start_password" name="pk_password" class="inputbox autowidth" autocomplete="current-password" required></dd></dl>
+		</fieldset>
+		<div class="al-pk-actions al-pk-actions-form">{{ S_FORM_TOKEN }}
+			<button type="submit" class="button al-pk-primary" name="pk_start" value="1"><span>{{ lang('AL_PK_START') }}</span><i class="icon fa-arrow-right fa-fw" aria-hidden="true"></i></button>
+		</div>
+	</form>
+</div></div>
 {% endif %}
-{% for row in al_passkey %}
-<div class="panel bg2"><div class="inner">
-<p><strong>{{ row.LABEL|e }}</strong><br><span>{{ row.RP|e }} &bull; {{ row.CREATED }}</span></p>
-{% if S_PK_MANAGE %}<form method="post" action="{{ U_ACTION }}"><fieldset class="fields2"><dl><dt><label>{{ lang('PASSWORD') }}{{ lang('COLON') }}</label></dt><dd><input type="password" name="pk_password" class="inputbox autowidth" autocomplete="current-password" required> {{ S_FORM_TOKEN }}<input type="hidden" name="pk_remove" value="{{ row.HASH }}"><input type="submit" class="button2" value="{{ lang('AL_PK_REMOVE')|e('html_attr') }}"></dd></dl></fieldset></form>{% endif %}
-</div></div>
-{% else %}<p>{{ lang('AL_PK_EMPTY') }}</p>{% endfor %}
-</div></div>
+</div>
+{% if PK_SIGNAL_RP or PK_ORPHAN %}
+<div id="al-pk-signal" hidden data-rp="{{ (PK_ORPHAN_RP ?: PK_SIGNAL_RP)|e('html_attr') }}" data-user="{{ PK_SIGNAL_USER|e('html_attr') }}" data-accepted="{{ PK_SIGNAL_ACCEPTED|e('html_attr') }}" data-unknown="{{ PK_ORPHAN|e('html_attr') }}"{% if PK_SIGNAL_RP %} data-sync="1"{% endif %}></div>
+{% INCLUDEJS '@mundophpbb_advancedlogin/passkey_signal.js' %}
+{% endif %}
 <!-- INCLUDE ucp_footer.html -->

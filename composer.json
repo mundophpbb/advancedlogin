@@ -3,7 +3,7 @@
 	"type": "phpbb-extension",
 	"description": "Username or email authentication, passwordless email links and codes, TOTP two-factor authentication, Google, GitHub and Discord OAuth, audit and session management for phpBB.",
 	"homepage": "https://mundophpbb.com.br",
-	"version": "2.4.1",
+	"version": "2.4.2",
 	"keywords": [
 		"phpbb",
 		"extension",

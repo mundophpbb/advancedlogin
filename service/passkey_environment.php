@@ -29,6 +29,12 @@ class passkey_environment
 		return hash_hmac('sha256', 'passkey-user:' . (int) $user_id, (string) $config['advancedlogin_magic_secret'], true);
 	}
 
+	/** Base64url without padding, as WebAuthn uses for credential and user IDs. */
+	public static function base64url($binary)
+	{
+		return rtrim(strtr(base64_encode((string) $binary), '+/', '-_'), '=');
+	}
+
 	public static function checks($config, $request, $with_library = true)
 	{
 		$host = self::rp_id($config);

@@ -24,4 +24,8 @@
 </div></div>
 {% if not S_USER_LOGGED_IN %}<p class="al-back"><a class="button" href="{{ U_LOGIN_LOGOUT }}"><i class="icon fa-chevron-left fa-fw" aria-hidden="true"></i> <span>{{ lang('AL_BACK_TO_LOGIN') }}</span></a></p>{% endif %}
 </div>
+{% if PK_UNKNOWN_ID %}
+<div id="al-pk-signal" hidden data-rp="{{ PK_RP_ID|e('html_attr') }}" data-unknown="{{ PK_UNKNOWN_ID|e('html_attr') }}"></div>
+{% INCLUDEJS '@mundophpbb_advancedlogin/passkey_signal.js' %}
+{% endif %}
 {% INCLUDE 'overall_footer.html' %}
