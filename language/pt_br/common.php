@@ -16,7 +16,7 @@ $lang = array_merge($lang ?? [], [
 	'AL_PK_LOGIN_TITLE' => 'Entrar com chave de acesso (Passkey)',
 	'AL_PK_LOGIN_EXPLAIN' => 'Use uma chave de acesso cadastrada no Painel do Usuário. Seu dispositivo pedirá digital, reconhecimento facial, PIN ou chave de segurança.',
 	'AL_PK_LOGIN_BUTTON' => 'Usar chave de acesso',
-	'AL_PK_LOGIN_FAILED' => 'Não foi possível entrar com a chave de acesso. Ela pode ser desconhecida, ter sido removida ou a conta não ser elegível. Tente novamente ou use sua senha.',
+	'AL_PK_LOGIN_FAILED' => 'Não foi possível entrar com a chave de acesso. Tente novamente ou use sua senha.',
 	'AL_PK_LOGIN_BROWSER' => 'O navegador não conseguiu usar a chave de acesso. Tente novamente ou use sua senha.',
 	'AL_PK_LOGIN_LIMIT' => 'Muitas tentativas com chave de acesso. Aguarde alguns minutos ou use sua senha.',
 	'AL_PK_LOGIN_NOJS' => 'O login com chave de acesso requer JavaScript.',
@@ -76,4 +76,6 @@ $lang = array_merge($lang ?? [], [
 	'AL_DISCORD_SECRET_HELP' => 'Configure ADVANCEDLOGIN_DISCORD_SECRET no ambiente do servidor ou adicione define(\'ADVANCEDLOGIN_DISCORD_SECRET\', \'seu secret\'); ao config.php do phpBB. HTTPS, cookies seguros e cURL do PHP são necessários.',
 
 
+	'AL_PK_LOGIN_UNKNOWN' => 'Esta chave de acesso não está cadastrada neste fórum: o cadastro não foi concluído ou ela foi removida no Painel do Usuário. Entre com sua senha e cadastre uma nova; a antiga pode ser apagada no gerenciador de senhas do navegador.',
+	'AL_PK_LOGIN_INELIGIBLE' => 'Esta conta não pode entrar com chave de acesso: administradores, moderadores e contas com verificação em duas etapas entram com a senha.',
 ]);

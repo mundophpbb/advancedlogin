@@ -16,7 +16,7 @@ $lang = array_merge($lang ?? [], [
 	'AL_PK_LOGIN_TITLE' => 'Sign in with a passkey',
 	'AL_PK_LOGIN_EXPLAIN' => 'Use a passkey you registered in the User Control Panel. Your device will ask for your fingerprint, face, PIN or security key.',
 	'AL_PK_LOGIN_BUTTON' => 'Use passkey',
-	'AL_PK_LOGIN_FAILED' => 'Passkey sign-in failed. The passkey may be unknown, removed or not eligible. Try again or use your password.',
+	'AL_PK_LOGIN_FAILED' => 'Could not sign in with the passkey. Try again or use your password.',
 	'AL_PK_LOGIN_BROWSER' => 'The browser could not use a passkey. Try again or use your password.',
 	'AL_PK_LOGIN_LIMIT' => 'Too many passkey attempts. Wait a few minutes or use your password.',
 	'AL_PK_LOGIN_NOJS' => 'Passkey sign-in requires JavaScript.',
@@ -76,4 +76,6 @@ $lang = array_merge($lang ?? [], [
 	'AL_DISCORD_SECRET_HELP' => 'Set ADVANCEDLOGIN_DISCORD_SECRET in the server environment, or add define(\'ADVANCEDLOGIN_DISCORD_SECRET\', \'your secret\'); to phpBB config.php. HTTPS, secure cookies and PHP cURL are required.',
 
 
+	'AL_PK_LOGIN_UNKNOWN' => 'This passkey is not registered on this forum: its registration did not finish, or it was removed in the User Control Panel. Sign in with your password and register a new one; the old one can be deleted in the browser’s password manager.',
+	'AL_PK_LOGIN_INELIGIBLE' => 'This account cannot sign in with a passkey: administrators, moderators and accounts with two-step verification sign in with their password.',
 ]);

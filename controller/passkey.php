@@ -15,6 +15,12 @@ class passkey
 {
 	const ANONYMOUS_OWNER = 0;
 
+	/** @var string Why the last verify() failed: 'unknown' when the forum does not know the passkey. */
+	private $reason = '';
+
+	/** @var string Base64url ID of a passkey the forum does not know, for the browser signal. */
+	private $unknown = '';
+
 	public function handle()
 	{
 		global $phpbb_container, $config, $request, $user, $auth, $template, $language, $table_prefix, $phpEx;
@@ -35,6 +41,7 @@ class passkey
 		$db = $phpbb_container->get('dbal.conn');
 		$db->sql_query('DELETE FROM ' . $challenges . ' WHERE expires <= ' . (int) time());
 		$message = '';
+		$unknown = '';
 
 		try
 		{
@@ -52,10 +59,25 @@ class passkey
 			{
 				throw new \phpbb\exception\http_exception(400, 'FORM_INVALID');
 			}
-			if ($magic->allow('pk-login-ip', $user->ip, 20, 900))
+			if (!$magic->allow('pk-login-ip', $user->ip, 20, 900))
+			{
+				$message = 'AL_PK_LOGIN_LIMIT';
+			}
+			else
 			{
 				$row = $this->verify($library, $db, $config, $request, $challenges, $credentials, $binding, $origin, $host, $post);
-				if ($row && $magic->eligible($row))
+				$eligible = $row && $magic->eligible($row);
+				if ($row && !$eligible)
+				{
+					// Administrators, moderators and accounts with two-factor authentication must use their password.
+					$message = 'AL_PK_LOGIN_INELIGIBLE';
+				}
+				else if (!$row && $this->reason === 'unknown')
+				{
+					$message = 'AL_PK_LOGIN_UNKNOWN';
+					$unknown = $this->unknown;
+				}
+				if ($eligible)
 				{
 					$provider = $phpbb_container->get('auth.provider_collection')->get_provider();
 					if ($provider instanceof \mundophpbb\advancedlogin\auth\provider\advancedlogin)
@@ -74,7 +96,7 @@ class passkey
 				else
 				{
 					// Provider-level outcomes are audited by the provider; record pre-provider rejections here.
-					$phpbb_container->get('mundophpbb.advancedlogin.audit')->record('passkey', ['status' => LOGIN_ERROR_PASSWORD, 'user_row' => ['user_id' => ANONYMOUS]], $user->ip, $request->header('User-Agent', ''));
+					$phpbb_container->get('mundophpbb.advancedlogin.audit')->record('passkey', ['status' => LOGIN_ERROR_PASSWORD, 'user_row' => ['user_id' => ANONYMOUS]], $user->ip, $request->server('HTTP_USER_AGENT', ''));
 				}
 			}
 		}
@@ -103,6 +125,8 @@ class passkey
 			'PK_LOGIN_OPTIONS' => $options,
 			'PK_LOGIN_MESSAGE' => $message ? $language->lang($message) : '',
 			'S_PK_AUTOLOGIN' => !empty($config['allow_autologin']),
+			'PK_UNKNOWN_ID' => $unknown,
+			'PK_RP_ID' => $host,
 		]);
 		$response = $helper->render('advancedlogin_passkey.html', $language->lang('AL_PK_LOGIN_TITLE'));
 		$response->headers->set('Cache-Control', 'no-store, private');
@@ -149,6 +173,9 @@ class passkey
 		$db->sql_freeresult($result);
 		if (!$credential || $credential['rp_id'] !== $host || !hash_equals((string) $credential['credential_id'], base64_encode($raw_id)))
 		{
+			// Typically a passkey whose registration never finished, or that was removed in the UCP.
+			$this->reason = 'unknown';
+			$this->unknown = env::base64url($raw_id);
 			return false;
 		}
 		// The authenticator's user handle must belong to the credential owner.

@@ -50,7 +50,7 @@ class advancedlogin extends \phpbb\auth\provider\db
 		{
 			$login = $this->authenticate($username, $password);
 		}
-		$this->audit->record($this->method, $login, $this->user->ip, $this->request->header('User-Agent', ''));
+		$this->audit->record($this->method, $login, $this->user->ip, $this->request->server('HTTP_USER_AGENT', ''));
 		return $login;
 	}
 

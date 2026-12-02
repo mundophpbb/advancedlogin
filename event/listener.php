@@ -66,7 +66,7 @@ class listener implements EventSubscriberInterface
 			$this->language->add_lang('common', 'mundophpbb/advancedlogin');
 			$event['login'] = ['status' => LOGIN_ERROR_PASSWORD, 'error_msg' => 'AL_TOTP_REQUIRED', 'user_row' => ['user_id' => ANONYMOUS]];
 		}
-		$phpbb_container->get('mundophpbb.advancedlogin.audit')->record($method, $event['login'], $user->ip, $request->header('User-Agent', ''));
+		$phpbb_container->get('mundophpbb.advancedlogin.audit')->record($method, $event['login'], $user->ip, $request->server('HTTP_USER_AGENT', ''));
 	}
 
 	/** The second-factor field is needed while enrollment is open or any account is still enrolled. */

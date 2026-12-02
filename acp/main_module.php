@@ -320,8 +320,8 @@ class main_module
 				'METHOD' => $language->lang(['passkey' => 'AL_PK_LOGIN_TITLE', 'discord' => 'AL_DISCORD_TITLE', 'github' => 'AL_GITHUB_TITLE', 'google' => 'AL_GOOGLE_TITLE', 'otp' => 'AL_OTP_TITLE', 'magic' => 'AL_MAGIC_TITLE', 'email' => 'AL_EMAIL', 'totp' => 'AL_AUDIT_TOTP', 'recovery' => 'AL_AUDIT_RECOVERY'][$row['method']] ?? 'AL_USERNAME'),
 				'OUTCOME' => $language->lang($row['outcome'] === 'accepted' ? 'AL_ACCEPTED' : 'AL_REJECTED'),
 				'S_ACCEPTED' => $row['outcome'] === 'accepted',
-				'IP' => htmlspecialchars($row['ip'], ENT_QUOTES, 'UTF-8'),
-				'AGENT' => htmlspecialchars($row['agent'], ENT_QUOTES, 'UTF-8'),
+				'IP' => utf8_htmlspecialchars($row['ip']),
+				'AGENT' => utf8_htmlspecialchars($row['agent']),
 			]);
 		}
 		$db->sql_freeresult($result);

@@ -63,9 +63,9 @@ class discord
 			}
 			if ($request->is_set_post('discord_unlink') && !$guest)
 			{
-				$db->sql_query('DELETE FROM ' . $links . ' WHERE user_id = ' . $id);
+				$db->sql_query('DELETE FROM ' . $links . ' WHERE user_id = ' . (int) $id);
 				if ($db->sql_affectedrows() > 0) { (new \mundophpbb\advancedlogin\service\alerts())->send($id, 'unlinked'); }
-				$db->sql_query('DELETE FROM ' . $states . ' WHERE user_id = ' . $id);
+				$db->sql_query('DELETE FROM ' . $states . ' WHERE user_id = ' . (int) $id);
 				return $this->redirect($helper->route('mundophpbb_advancedlogin_discord'));
 			}
 			if (!$guest && !$magic->eligible($user->data)) { throw new \phpbb\exception\http_exception(403, 'AL_DISCORD_FAILED'); }
@@ -112,7 +112,7 @@ class discord
 			}
 			throw new \phpbb\exception\http_exception(403, 'AL_DISCORD_FAILED');
 		}
-		$result = $db->sql_query('SELECT user_id FROM ' . $links . ' WHERE user_id = ' . $id);
+		$result = $db->sql_query('SELECT user_id FROM ' . $links . ' WHERE user_id = ' . (int) $id);
 		$linked = (bool) $db->sql_fetchrow($result); $db->sql_freeresult($result);
 		$template->assign_var('U_AL_ACCOUNTS', !$guest ? append_sid(rtrim(generate_board_url(), '/') . '/ucp.' . $phpEx, 'i=-mundophpbb-advancedlogin-ucp-security_module&amp;mode=accounts') : '');
 		$template->assign_vars(['U_DISCORD_ACTION' => $helper->route('mundophpbb_advancedlogin_discord'), 'S_DISCORD_GUEST' => $guest, 'S_DISCORD_LINKED' => $linked]);
