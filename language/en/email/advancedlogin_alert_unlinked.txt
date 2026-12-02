@@ -1,0 +1,5 @@
+Subject: Security alert
+
+An external account was unlinked.
+
+If this was not you, review your account security and contact the forum administrator.

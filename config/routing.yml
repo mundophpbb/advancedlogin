@@ -1,0 +1,36 @@
+mundophpbb_advancedlogin_magic:
+    path: /advancedlogin/magic
+    defaults: { _controller: mundophpbb.advancedlogin.magic_controller:handle }
+    methods: [GET, POST]
+mundophpbb_advancedlogin_otp:
+    path: /advancedlogin/otp
+    defaults: { _controller: mundophpbb.advancedlogin.otp_controller:handle }
+    methods: [GET, POST]
+mundophpbb_advancedlogin_google:
+    path: /advancedlogin/google
+    defaults: { _controller: mundophpbb.advancedlogin.google_controller:handle }
+    methods: [GET, POST]
+mundophpbb_advancedlogin_google_callback:
+    path: /advancedlogin/google-callback
+    defaults: { _controller: mundophpbb.advancedlogin.google_controller:handle }
+    methods: [GET]
+mundophpbb_advancedlogin_github:
+    path: /advancedlogin/github
+    defaults: { _controller: mundophpbb.advancedlogin.github_controller:handle }
+    methods: [GET, POST]
+mundophpbb_advancedlogin_github_callback:
+    path: /advancedlogin/github-callback
+    defaults: { _controller: mundophpbb.advancedlogin.github_controller:handle }
+    methods: [GET]
+mundophpbb_advancedlogin_discord:
+    path: /advancedlogin/discord
+    defaults: { _controller: mundophpbb.advancedlogin.discord_controller:handle }
+    methods: [GET, POST]
+mundophpbb_advancedlogin_discord_callback:
+    path: /advancedlogin/discord-callback
+    defaults: { _controller: mundophpbb.advancedlogin.discord_controller:handle }
+    methods: [GET]
+mundophpbb_advancedlogin_passkey:
+    path: /advancedlogin/passkey
+    defaults: { _controller: mundophpbb.advancedlogin.passkey_controller:handle }
+    methods: [GET, POST]

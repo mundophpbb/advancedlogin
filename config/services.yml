@@ -1,0 +1,74 @@
+services:
+    auth.provider.advancedlogin:
+        class: mundophpbb\advancedlogin\auth\provider\advancedlogin
+        arguments:
+            - '@captcha.factory'
+            - '@config'
+            - '@dbal.conn'
+            - '@passwords.manager'
+            - '@request'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_audit, ['@mundophpbb.advancedlogin.audit']]
+        tags:
+            - { name: auth.provider }
+    mundophpbb.advancedlogin.listener:
+        class: mundophpbb\advancedlogin\event\listener
+        arguments:
+            - '@config'
+            - '@language'
+            - '@template'
+            - '@mundophpbb.advancedlogin.magic'
+            - '@controller.helper'
+            - '@mundophpbb.advancedlogin.otp'
+        tags:
+            - { name: event.listener }
+    mundophpbb.advancedlogin.audit:
+        class: mundophpbb\advancedlogin\service\audit
+        arguments:
+            - '@dbal.conn'
+            - '@config'
+            - '%core.table_prefix%'
+    mundophpbb.advancedlogin.magic:
+        class: mundophpbb\advancedlogin\service\magic
+        arguments:
+            - '@dbal.conn'
+            - '@config'
+            - '@auth'
+            - '%core.table_prefix%'
+    mundophpbb.advancedlogin.magic_controller:
+        class: mundophpbb\advancedlogin\controller\magic
+    mundophpbb.advancedlogin.otp:
+        class: mundophpbb\advancedlogin\service\otp
+        arguments:
+            - '@dbal.conn'
+            - '@config'
+            - '@auth'
+            - '%core.table_prefix%'
+    mundophpbb.advancedlogin.otp_controller:
+        class: mundophpbb\advancedlogin\controller\otp
+    mundophpbb.advancedlogin.totp:
+        class: mundophpbb\advancedlogin\service\totp
+        arguments:
+            - '@dbal.conn'
+            - '%core.table_prefix%'
+    mundophpbb.advancedlogin.passkey_controller:
+        class: mundophpbb\advancedlogin\controller\passkey
+    mundophpbb.advancedlogin.google_controller:
+        class: mundophpbb\advancedlogin\controller\google
+    mundophpbb.advancedlogin.github_controller:
+        class: mundophpbb\advancedlogin\controller\github
+    mundophpbb.advancedlogin.discord_controller:
+        class: mundophpbb\advancedlogin\controller\discord
+    mundophpbb.advancedlogin.cron.cleanup:
+        class: mundophpbb\advancedlogin\cron\task\cleanup
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '%core.table_prefix%'
+        calls:
+            - [set_name, ['mundophpbb.advancedlogin.cron.cleanup']]
+        tags:
+            - { name: cron.task }

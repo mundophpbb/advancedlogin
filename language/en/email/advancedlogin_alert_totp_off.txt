@@ -1,0 +1,5 @@
+Subject: Security alert
+
+Two-factor authentication was disabled.
+
+If this was not you, review your account security and contact the forum administrator.

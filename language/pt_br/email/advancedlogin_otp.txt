@@ -1,0 +1,5 @@
+Subject: Seu código temporário de acesso ao fórum
+
+Seu código: {OTP_CODE}
+
+Digite este código na página em que o solicitou em até {OTP_TTL} minutos. Não o compartilhe. Se não solicitou, ignore esta mensagem.

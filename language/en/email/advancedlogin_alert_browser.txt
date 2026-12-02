@@ -1,0 +1,5 @@
+Subject: Security alert
+
+A new browser was recognized during an authenticated visit.
+
+If this was not you, review your account security and contact the forum administrator.

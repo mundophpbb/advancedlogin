@@ -1,0 +1,5 @@
+Subject: Security alert
+
+A recovery code was accepted.
+
+If this was not you, review your account security and contact the forum administrator.

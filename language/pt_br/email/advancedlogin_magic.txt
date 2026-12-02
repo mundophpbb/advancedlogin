@@ -1,0 +1,11 @@
+Subject: Seu link temporário de acesso ao fórum
+
+Foi solicitado um acesso sem senha à sua conta do fórum.
+
+Abra o link e confirme a entrada em até {MAGIC_TTL} minutos:
+{MAGIC_URL}
+
+Se o link não preencher o campo de confirmação, copie este token para o campo:
+{MAGIC_TOKEN}
+
+Não compartilhe este link ou token. Se você não solicitou o acesso, ignore esta mensagem.

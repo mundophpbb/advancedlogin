@@ -1,0 +1,79 @@
+{% INCLUDECSS '@mundophpbb_advancedlogin/acp_advancedlogin.css' %}
+{% INCLUDEJS '@mundophpbb_advancedlogin/acp_advancedlogin.js' %}
+{% INCLUDE 'overall_header.html' %}
+
+<div class="al-admin">
+
+<header class="al-hero">
+	<div class="al-hero-icon" aria-hidden="true"><i class="icon fa-sign-in fa-fw"></i></div>
+	<div class="al-hero-text">
+		<h1>{{ lang('ACP_ADVANCEDLOGIN') }}{% if AL_EXT_VERSION %} <span class="al-version">v{{ AL_EXT_VERSION }}</span>{% endif %}</h1>
+		<p>{{ lang('ACP_ADVANCEDLOGIN_EXPLAIN') }}</p>
+	</div>
+	<div class="al-hero-status">
+		{% if S_PROVIDER_ACTIVE %}<span class="al-pill al-pill-on"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('AL_ACTIVE') }}</span>
+		{% else %}<span class="al-pill al-pill-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i> {{ lang('AL_INACTIVE') }}</span>{% endif %}
+	</div>
+</header>
+
+<div class="al-layout">
+<nav class="al-nav" aria-label="{{ lang('ACP_ADVANCEDLOGIN') }}">
+{% for group in al_groups %}
+	<div class="al-nav-group al-nav-{{ group.KEY }}">
+		<span class="al-nav-title">{{ group.TITLE|e }}</span>
+		<ul>
+		{% for tab in group.tabs %}<li><a href="{{ tab.URL }}"{% if tab.ACTIVE %} class="al-current" aria-current="page"{% endif %}><i class="icon {{ tab.ICON }} fa-fw" aria-hidden="true"></i><span>{{ tab.TITLE|e }}</span></a></li>{% endfor %}
+		</ul>
+	</div>
+{% endfor %}
+</nav>
+
+<main class="al-main">
+<div class="al-page-head">
+	<h2><i class="icon {{ AL_TAB_ICON }} fa-fw" aria-hidden="true"></i> {{ AL_TAB_TITLE|e }}</h2>
+</div>
+{% if not S_PROVIDER_ACTIVE %}<div class="al-alert al-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_PROVIDER_HELP') }}</p></div>{% endif %}
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-cog fa-fw" aria-hidden="true"></i> {{ lang('ACP_ADVANCEDLOGIN_SETTINGS') }}</h3>
+	<p class="al-muted">{{ lang('AL_AUDIT_EXPLAIN') }}</p>
+	<form method="post" action="{{ U_ACTION }}">
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="audit_enabled_label">{{ lang('AL_AUDIT_ENABLED') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="audit_enabled_label">
+			<input type="radio" id="audit_enabled_1" name="audit_enabled" value="1"{% if S_AUDIT_ENABLED %} checked{% endif %}><label for="audit_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="audit_enabled_0" name="audit_enabled" value="0"{% if not S_AUDIT_ENABLED %} checked{% endif %}><label for="audit_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="audit_metadata_label">{{ lang('AL_METADATA') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="audit_metadata_label">
+			<input type="radio" id="audit_metadata_1" name="audit_metadata" value="1"{% if S_METADATA %} checked{% endif %}><label for="audit_metadata_1">{{ lang('YES') }}</label>
+			<input type="radio" id="audit_metadata_0" name="audit_metadata" value="0"{% if not S_METADATA %} checked{% endif %}><label for="audit_metadata_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-setting">
+		<div class="al-setting-text"><label class="al-setting-label" for="retention">{{ lang('AL_RETENTION') }}</label><span class="al-setting-explain">1–365</span></div>
+		<input class="al-number" type="number" id="retention" name="retention" min="1" max="365" value="{{ RETENTION }}">
+	</div>
+	<div class="al-actions"><button class="button1" type="submit" name="save_audit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+	</form>
+</section>
+<div class="al-stats al-stats-compact"><div class="al-stat"><strong>{{ TOTAL }}</strong><span>{{ lang('AL_TOTAL') }}</span></div></div>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-filter fa-fw" aria-hidden="true"></i> {{ lang('AL_FILTERS') }}</h3>
+	<form method="post" action="{{ U_ACTION }}" class="al-inline-form">
+		<div class="al-field"><label for="al_outcome">{{ lang('AL_OUTCOME') }}</label><select id="al_outcome" name="outcome"><option value="">{{ lang('AL_ALL') }}</option><option value="accepted"{% if OUTCOME == 'accepted' %} selected{% endif %}>{{ lang('AL_ACCEPTED') }}</option><option value="rejected"{% if OUTCOME == 'rejected' %} selected{% endif %}>{{ lang('AL_REJECTED') }}</option></select></div>
+		<div class="al-field"><label for="al_method">{{ lang('AL_METHOD') }}</label><select id="al_method" name="method"><option value="">{{ lang('AL_ALL') }}</option><option value="username"{% if METHOD == 'username' %} selected{% endif %}>{{ lang('AL_USERNAME') }}</option><option value="email"{% if METHOD == 'email' %} selected{% endif %}>{{ lang('AL_EMAIL') }}</option><option value="magic"{% if METHOD == 'magic' %} selected{% endif %}>{{ lang('AL_MAGIC_TITLE') }}</option><option value="otp"{% if METHOD == 'otp' %} selected{% endif %}>{{ lang('AL_OTP_TITLE') }}</option><option value="totp"{% if METHOD == 'totp' %} selected{% endif %}>{{ lang('AL_AUDIT_TOTP') }}</option><option value="recovery"{% if METHOD == 'recovery' %} selected{% endif %}>{{ lang('AL_AUDIT_RECOVERY') }}</option><option value="passkey"{% if METHOD == 'passkey' %} selected{% endif %}>{{ lang('AL_PK_LOGIN_TITLE') }}</option><option value="github"{% if METHOD == 'github' %} selected{% endif %}>{{ lang('AL_GITHUB_TITLE') }}</option><option value="discord"{% if METHOD == 'discord' %} selected{% endif %}>{{ lang('AL_DISCORD_TITLE') }}</option><option value="google"{% if METHOD == 'google' %} selected{% endif %}>{{ lang('AL_GOOGLE_TITLE') }}</option></select></div>
+		<button class="button2" type="submit"><i class="icon fa-filter fa-fw" aria-hidden="true"></i> {{ lang('AL_FILTERS') }}</button>
+	</form>
+</section>
+<div class="al-table al-table-scroll" tabindex="0"><table class="al-grid-table"><thead><tr><th>{{ lang('AL_DATE') }}</th><th class="al-num">{{ lang('AL_USER_ID') }}</th><th>{{ lang('AL_METHOD') }}</th><th>{{ lang('AL_OUTCOME') }}</th><th>IP</th><th>{{ lang('AL_AGENT') }}</th></tr></thead><tbody>
+{% for row in audit %}<tr><td class="al-nowrap">{{ row.TIME }}</td><td class="al-num">{% if row.USER_ID %}{{ row.USER_ID }}{% else %}&mdash;{% endif %}</td><td>{{ row.METHOD }}</td><td><span class="al-badge {% if row.S_ACCEPTED %}al-badge-ok{% else %}al-badge-error{% endif %}">{{ row.OUTCOME }}</span></td><td class="al-mono">{{ row.IP }}</td><td class="al-break">{{ row.AGENT }}</td></tr>{% else %}<tr><td colspan="6" class="al-empty">{{ lang('AL_EMPTY') }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if U_PREV or U_NEXT %}<div class="al-actions">{% if U_PREV %}<a class="button2" href="{{ U_PREV }}">&laquo; {{ lang('AL_PREV') }}</a>{% endif %}<span class="al-spacer"></span>{% if U_NEXT %}<a class="button2" href="{{ U_NEXT }}">{{ lang('AL_NEXT') }} &raquo;</a>{% endif %}</div>{% endif %}
+
+</main>
+</div>
+</div>
+
+{% INCLUDE 'overall_footer.html' %}

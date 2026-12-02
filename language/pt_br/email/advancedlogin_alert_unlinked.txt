@@ -1,0 +1,5 @@
+Subject: Alerta de segurança
+
+Uma conta externa foi desvinculada.
+
+Se não foi você, revise a segurança da conta e entre em contato com a administração do fórum.

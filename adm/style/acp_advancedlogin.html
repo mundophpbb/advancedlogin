@@ -1,0 +1,388 @@
+{% INCLUDECSS '@mundophpbb_advancedlogin/acp_advancedlogin.css' %}
+{% INCLUDEJS '@mundophpbb_advancedlogin/acp_advancedlogin.js' %}
+{% INCLUDE 'overall_header.html' %}
+
+<div class="al-admin">
+
+<header class="al-hero">
+	<div class="al-hero-icon" aria-hidden="true"><i class="icon fa-sign-in fa-fw"></i></div>
+	<div class="al-hero-text">
+		<h1>{{ lang('ACP_ADVANCEDLOGIN') }}{% if AL_EXT_VERSION %} <span class="al-version">v{{ AL_EXT_VERSION }}</span>{% endif %}</h1>
+		<p>{{ lang('ACP_ADVANCEDLOGIN_EXPLAIN') }}</p>
+	</div>
+	<div class="al-hero-status">
+		{% if S_PROVIDER_ACTIVE %}<span class="al-pill al-pill-on"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('AL_ACTIVE') }}</span>
+		{% else %}<span class="al-pill al-pill-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i> {{ lang('AL_INACTIVE') }}</span>{% endif %}
+	</div>
+</header>
+
+<div class="al-layout">
+<nav class="al-nav" aria-label="{{ lang('ACP_ADVANCEDLOGIN') }}">
+{% for group in al_groups %}
+	<div class="al-nav-group al-nav-{{ group.KEY }}">
+		<span class="al-nav-title">{{ group.TITLE|e }}</span>
+		<ul>
+		{% for tab in group.tabs %}<li><a href="{{ tab.URL }}"{% if tab.ACTIVE %} class="al-current" aria-current="page"{% endif %}><i class="icon {{ tab.ICON }} fa-fw" aria-hidden="true"></i><span>{{ tab.TITLE|e }}</span></a></li>{% endfor %}
+		</ul>
+	</div>
+{% endfor %}
+</nav>
+
+<main class="al-main">
+<div class="al-page-head">
+	<h2><i class="icon {{ AL_TAB_ICON }} fa-fw" aria-hidden="true"></i> {{ AL_TAB_TITLE|e }}</h2>
+</div>
+{% if not S_PROVIDER_ACTIVE %}<div class="al-alert al-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_PROVIDER_HELP') }}</p></div>{% endif %}
+{# ================================================================ OVERVIEW #}
+{% if AL_TAB == 'overview' %}
+<div class="al-stats">
+	<div class="al-stat"><i class="icon fa-shield fa-fw" aria-hidden="true"></i><strong>{{ AUTH_METHOD }}</strong><span>{{ lang('AL_PROVIDER') }}</span></div>
+	<div class="al-stat{% if not (S_AL_HTTPS and S_AL_SECURE_COOKIE) %} al-stat-error{% endif %}"><i class="icon fa-lock fa-fw" aria-hidden="true"></i><strong>{% if S_AL_HTTPS and S_AL_SECURE_COOKIE %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</strong><span>HTTPS / {{ lang('AL_SECURE_COOKIE') }}</span></div>
+	<div class="al-stat"><i class="icon fa-toggle-on fa-fw" aria-hidden="true"></i><strong>{{ AL_STAT_ACTIVE }}<small>/{{ AL_STAT_TOTAL }}</small></strong><span>{{ lang('AL_STAT_ACTIVE') }}</span></div>
+	<div class="al-stat"><i class="icon fa-server fa-fw" aria-hidden="true"></i><strong>{{ PHP_VERSION }}</strong><span>PHP &bull; phpBB {{ BOARD_VERSION }}</span></div>
+</div>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-list-ul fa-fw" aria-hidden="true"></i> {{ lang('AL_LOGIN_METHODS') }}</h3>
+	<ul class="al-features">
+		<li class="{% if S_EMAIL_EFFECTIVE %}al-is-on{% elseif S_EMAIL_ENABLED %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">{{ lang('AL_EMAIL') }}</span><span class="al-feature-state">{% if S_EMAIL_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_EMAIL_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+		<li class="{% if S_PK_LOGIN_EFFECTIVE %}al-is-on{% elseif S_PK_LOGIN %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">{{ lang('AL_PK_TITLE') }}</span><span class="al-feature-state">{% if S_PK_LOGIN_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_PK_LOGIN %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+		<li class="{% if S_TOTP_ENROLL and S_TOTP_KEY %}al-is-on{% elseif S_TOTP_ENROLL %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">{{ lang('AL_TOTP_TITLE') }}</span><span class="al-feature-state">{% if S_TOTP_ENROLL and S_TOTP_KEY %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_TOTP_ENROLL %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+		<li class="{% if S_MAGIC_EFFECTIVE %}al-is-on{% elseif S_MAGIC_ENABLED %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">{{ lang('AL_MAGIC_TITLE') }}</span><span class="al-feature-state">{% if S_MAGIC_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_MAGIC_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+		<li class="{% if S_OTP_EFFECTIVE %}al-is-on{% elseif S_OTP_ENABLED %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">{{ lang('AL_OTP_TITLE') }}</span><span class="al-feature-state">{% if S_OTP_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_OTP_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+		<li class="{% if S_GITHUB_EFFECTIVE %}al-is-on{% elseif S_GITHUB_ENABLED %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">GitHub</span><span class="al-feature-state">{% if S_GITHUB_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_GITHUB_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+		<li class="{% if S_DISCORD_EFFECTIVE %}al-is-on{% elseif S_DISCORD_ENABLED %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">Discord</span><span class="al-feature-state">{% if S_DISCORD_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_DISCORD_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+		<li class="{% if S_GOOGLE_EFFECTIVE %}al-is-on{% elseif S_GOOGLE_ENABLED %}al-is-paused{% else %}al-is-off{% endif %}"><span class="al-dot" aria-hidden="true"></span><span class="al-feature-name">Google</span><span class="al-feature-state">{% if S_GOOGLE_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_GOOGLE_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></li>
+	</ul>
+	{% if S_PK_ENROLL and not S_PK_LOGIN %}<p class="al-muted">{{ lang('AL_PK_TITLE') }}: {{ lang('AL_PK_ENROLL_ONLY') }}</p>{% endif %}
+	<p class="al-muted">{{ lang('AL_SAFETY_EXPLAIN') }}</p>
+</section>
+{% endif %}
+
+{# ================================================================ GENERAL #}
+{% if AL_TAB == 'general' %}
+<form id="advancedlogin_settings" method="post" action="{{ U_ACTION }}">
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-at fa-fw" aria-hidden="true"></i> {{ lang('ACP_ADVANCEDLOGIN_SETTINGS') }}</h3>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="advancedlogin_email_label">{{ lang('AL_EMAIL') }}</span><span class="al-setting-explain">{{ lang('AL_EMAIL_EXPLAIN') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="advancedlogin_email_label">
+			<input type="radio" id="advancedlogin_email_1" name="advancedlogin_email" value="1"{% if S_EMAIL_ENABLED %} checked{% endif %}><label for="advancedlogin_email_1">{{ lang('YES') }}</label>
+			<input type="radio" id="advancedlogin_email_0" name="advancedlogin_email" value="0"{% if not S_EMAIL_ENABLED %} checked{% endif %}><label for="advancedlogin_email_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+</section>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-bell fa-fw" aria-hidden="true"></i> {{ lang('AL_ALERTS_TITLE') }}</h3>
+	<p class="al-muted">{{ lang('AL_ALERTS_HELP') }}</p>
+{% if not S_ALERTS_MAIL %}<div class="al-alert al-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_ALERTS_MAIL_OFF') }}</p></div>{% endif %}
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="alerts_enabled_label">{{ lang('AL_ALERTS_TITLE') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="alerts_enabled_label">
+			<input type="radio" id="alerts_enabled_1" name="alerts_enabled" value="1"{% if S_ALERTS_ENABLED %} checked{% endif %}><label for="alerts_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="alerts_enabled_0" name="alerts_enabled" value="0"{% if not S_ALERTS_ENABLED %} checked{% endif %}><label for="alerts_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+</section>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-desktop fa-fw" aria-hidden="true"></i> {{ lang('AL_DEVICES_TITLE') }}</h3>
+	<p class="al-muted">{{ lang('AL_DEVICES_HELP') }}</p>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="devices_enabled_label">{{ lang('AL_DEVICES_TITLE') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="devices_enabled_label">
+			<input type="radio" id="devices_enabled_1" name="devices_enabled" value="1"{% if S_DEVICES_ENABLED %} checked{% endif %}><label for="devices_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="devices_enabled_0" name="devices_enabled" value="0"{% if not S_DEVICES_ENABLED %} checked{% endif %}><label for="devices_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-setting">
+		<div class="al-setting-text"><label class="al-setting-label" for="device_days">{{ lang('AL_DEVICE_DAYS') }}</label><span class="al-setting-explain">1–365</span></div>
+		<input class="al-number" type="number" id="device_days" name="device_days" min="1" max="365" value="{{ DEVICE_DAYS }}">
+	</div>
+</section>
+<div class="al-actions al-sticky"><button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</form>
+{% endif %}
+
+{# ================================================================ MAINTENANCE #}
+{% if AL_TAB == 'maintenance' %}
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-clock-o fa-fw" aria-hidden="true"></i> {{ lang('AL_CLEANUP_TITLE') }}</h3>
+	<p class="al-muted">{{ lang('AL_CLEANUP_HELP') }}</p>
+	<dl class="al-facts">
+		<div><dt>{{ lang('AL_CLEANUP_LAST') }}</dt><dd>{{ AL_CLEANUP_LAST }}</dd></div>
+		<div><dt>{{ lang('AL_CLEANUP_STATE') }}</dt><dd>{% if S_AL_CLEANUP_DUE %}<span class="al-badge al-badge-warn">{{ lang('AL_CLEANUP_DUE') }}</span>{% else %}<span class="al-badge al-badge-ok">{{ lang('AL_CLEANUP_RECENT') }}</span>{% endif %}</dd></div>
+	</dl>
+</section>
+{% endif %}
+
+{# ================================================================ PASSKEYS #}
+{% if AL_TAB == 'passkeys' %}
+<p class="al-lead">{{ lang('AL_PK_HELP') }}</p>
+{% if S_PK_LOGIN and not S_PK_LOGIN_EFFECTIVE %}<div class="al-alert al-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_PK_LOGIN_UNAVAILABLE') }}</p></div>{% endif %}
+<form id="advancedlogin_settings" method="post" action="{{ U_ACTION }}">
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-key fa-fw" aria-hidden="true"></i> {{ lang('AL_PK_TITLE') }} <span class="al-pill {% if S_PK_LOGIN_EFFECTIVE %}al-pill-on{% elseif S_PK_LOGIN %}al-pill-warn{% else %}al-pill-off{% endif %}">{% if S_PK_LOGIN_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_PK_LOGIN %}{{ lang('AL_DIAG_BLOCKED') }}{% elseif S_PK_ENROLL %}{{ lang('AL_PK_ENROLL_ONLY') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></h3>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="pk_enroll_label">{{ lang('AL_PK_ENROLL') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="pk_enroll_label">
+			<input type="radio" id="pk_enroll_1" name="pk_enroll" value="1"{% if S_PK_ENROLL %} checked{% endif %}><label for="pk_enroll_1">{{ lang('YES') }}</label>
+			<input type="radio" id="pk_enroll_0" name="pk_enroll" value="0"{% if not S_PK_ENROLL %} checked{% endif %}><label for="pk_enroll_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="pk_login_label">{{ lang('AL_PK_LOGIN') }}</span><span class="al-setting-explain">{{ lang('AL_PK_LOGIN_ACP_EXPLAIN') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="pk_login_label">
+			<input type="radio" id="pk_login_1" name="pk_login" value="1"{% if S_PK_LOGIN %} checked{% endif %}><label for="pk_login_1">{{ lang('YES') }}</label>
+			<input type="radio" id="pk_login_0" name="pk_login" value="0"{% if not S_PK_LOGIN %} checked{% endif %}><label for="pk_login_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+</section>
+<div class="al-actions al-sticky"><button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</form>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-check-square-o fa-fw" aria-hidden="true"></i> {{ lang('AL_REQUIREMENTS') }}</h3>
+	<div class="al-table"><table class="al-grid-table"><thead><tr><th>{{ lang('AL_DIAG_REQUIREMENT') }}</th><th class="al-right">{{ lang('AL_DIAG_RESULT') }}</th></tr></thead><tbody>
+		{% for check in passkey_checks %}<tr><td>{{ check.LABEL }}</td><td class="al-right">{% if check.S_PASSED %}<span class="al-badge al-badge-ok">{{ lang('AL_DIAG_OK') }}</span>{% else %}<span class="al-badge al-badge-error">{{ lang('AL_DIAG_MISSING') }}</span>{% endif %}</td></tr>{% endfor %}
+	</tbody></table></div>
+</section>
+{% endif %}
+
+{# ================================================================ TOTP #}
+{% if AL_TAB == 'totp' %}
+<p class="al-lead">{{ lang('AL_TOTP_ACP_EXPLAIN') }}</p>
+{% if not S_TOTP_KEY %}<div class="al-alert al-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_TOTP_KEY_MISSING') }}</p></div>{% endif %}
+<section class="al-card{% if not S_TOTP_KEY_FOUND %} al-highlight{% endif %}">
+	<h3 class="al-card-title"><i class="icon fa-key fa-fw" aria-hidden="true"></i> {{ lang('AL_TOTP_KEY_TITLE') }} {% if S_TOTP_KEY_FOUND %}<span class="al-pill al-pill-on">{{ lang('AL_TOTP_KEY_SOURCE_' ~ AL_TOTP_KEY_SOURCE|upper) }}</span>{% else %}<span class="al-pill al-pill-warn">{{ lang('AL_SECRET_SOURCE_NONE') }}</span>{% endif %}</h3>
+{% if S_TOTP_KEY_EXTERNAL %}
+	<div class="al-alert al-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_TOTP_KEY_EXTERNAL') }}</p></div>
+{% elseif S_TOTP_KEY_FILE %}
+	<div class="al-alert al-alert-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_TOTP_KEY_FILE_OK') }} <code class="al-code">store/advancedlogin_totp_key.php</code></p></div>
+	<details class="al-secret-help"><summary><strong>{{ lang('AL_TOTP_KEY_SHOW_BACKUP') }}</strong></summary>
+		<p class="al-setting-explain">{{ lang('AL_TOTP_KEY_BACKUP') }}</p>
+		<div class="al-copy"><input type="text" id="al_totp_key_backup" class="al-mono" value="{{ AL_TOTP_KEY_BACKUP_VALUE }}" readonly><button type="button" class="button2" data-al-copy="al_totp_key_backup" data-al-copied="{{ lang('AL_COPIED')|e('html_attr') }}"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('AL_COPY') }}</button></div>
+	</details>
+	{% if S_TOTP_KEY_IN_USE %}
+	<div class="al-alert al-alert-warn al-mt"><i class="icon fa-lock fa-fw" aria-hidden="true"></i><p>{{ lang('AL_TOTP_KEY_LOCKED') }}</p></div>
+	{% else %}
+	<form method="post" action="{{ U_ACTION }}" class="al-danger al-mt">
+		<h3>{{ lang('AL_TOTP_KEY_CHANGE') }}</h3>
+		<input type="text" name="totp_key_value" class="al-mono" maxlength="64" pattern="[0-9a-fA-F]{64}" autocomplete="off" spellcheck="false" placeholder="{{ lang('AL_TOTP_KEY_PASTE')|e('html_attr') }}" data-grow="1">
+		<button class="button2" type="submit" name="totp_key_save" value="1">{{ lang('AL_TOTP_KEY_REPLACE') }}</button>
+		<button class="button2 al-btn-danger" type="submit" name="totp_key_remove" value="1">{{ lang('AL_TOTP_KEY_REMOVE') }}</button>
+		<label class="al-check"><input type="checkbox" name="totp_key_confirm" value="1" required> {{ lang('AL_TOTP_KEY_CONFIRM') }}</label>
+		{{ S_FORM_TOKEN }}
+	</form>
+	{% endif %}
+{% else %}
+	<p>{{ lang('AL_TOTP_KEY_HOWTO_INTRO') }}</p>
+	<div class="al-secret-help">
+		<p><strong>1. {{ lang('AL_TOTP_KEY_METHOD_ACP') }}</strong></p>
+		{% if S_TOTP_KEY_WRITABLE %}
+		<p class="al-setting-explain">{{ lang('AL_TOTP_KEY_METHOD_ACP_EXPLAIN') }}</p>
+		<form method="post" action="{{ U_ACTION }}">
+			<div class="al-actions"><button class="button1" type="submit" name="totp_key_generate" value="1"><i class="icon fa-magic fa-fw" aria-hidden="true"></i> {{ lang('AL_TOTP_KEY_GENERATE') }}</button></div>
+			<div class="al-inline-form">
+				<div class="al-field" data-grow="1"><label for="totp_key_value">{{ lang('AL_TOTP_KEY_PASTE') }}</label><input type="text" id="totp_key_value" name="totp_key_value" class="al-mono" maxlength="64" pattern="[0-9a-fA-F]{64}" autocomplete="off" spellcheck="false"></div>
+				<button class="button2" type="submit" name="totp_key_save" value="1">{{ lang('AL_TOTP_KEY_SAVE') }}</button>
+			</div>
+			{{ S_FORM_TOKEN }}
+		</form>
+		{% else %}
+		<div class="al-alert al-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_TOTP_KEY_NOT_WRITABLE') }}</p></div>
+		{% endif %}
+		<p class="al-mt"><strong>2. {{ lang('AL_TOTP_KEY_METHOD_CONFIG') }}</strong></p>
+		<p class="al-setting-explain">{{ lang('AL_TOTP_KEY_HOWTO') }}</p>
+		<div class="al-copy"><input type="text" id="al_totp_key_line" class="al-mono" value="define('ADVANCEDLOGIN_TOTP_KEY', '{{ AL_TOTP_KEY_SUGGESTION }}');" readonly><button type="button" class="button2" data-al-copy="al_totp_key_line" data-al-copied="{{ lang('AL_COPIED')|e('html_attr') }}"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('AL_COPY') }}</button></div>
+		<p class="al-setting-explain al-mt">{{ lang('AL_TOTP_KEY_PRIORITY') }}</p>
+	</div>
+	<div class="al-alert al-alert-warn al-mt"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_TOTP_KEY_BACKUP') }}</p></div>
+{% endif %}
+</section>
+<form id="advancedlogin_settings" method="post" action="{{ U_ACTION }}">
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-mobile fa-fw" aria-hidden="true"></i> {{ lang('AL_TOTP_TITLE') }} <span class="al-pill {% if S_TOTP_ENROLL and S_TOTP_KEY %}al-pill-on{% elseif S_TOTP_ENROLL %}al-pill-warn{% else %}al-pill-off{% endif %}">{% if S_TOTP_ENROLL and S_TOTP_KEY %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_TOTP_ENROLL %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></h3>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="totp_enroll_label">{{ lang('AL_TOTP_ENROLL') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="totp_enroll_label">
+			<input type="radio" id="totp_enroll_1" name="totp_enroll" value="1"{% if S_TOTP_ENROLL %} checked{% endif %}><label for="totp_enroll_1">{{ lang('YES') }}</label>
+			<input type="radio" id="totp_enroll_0" name="totp_enroll" value="0"{% if not S_TOTP_ENROLL %} checked{% endif %}><label for="totp_enroll_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+</section>
+<div class="al-actions al-sticky"><button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</form>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-check-square-o fa-fw" aria-hidden="true"></i> {{ lang('AL_REQUIREMENTS') }}</h3>
+	<div class="al-table"><table class="al-grid-table"><thead><tr><th>{{ lang('AL_DIAG_REQUIREMENT') }}</th><th class="al-right">{{ lang('AL_DIAG_RESULT') }}</th></tr></thead><tbody>
+		<tr><td>HTTPS</td><td class="al-right">{% if S_AL_HTTPS %}<span class="al-badge al-badge-ok">{{ lang('AL_DIAG_OK') }}</span>{% else %}<span class="al-badge al-badge-error">{{ lang('AL_DIAG_MISSING') }}</span>{% endif %}</td></tr>
+		<tr><td>{{ lang('AL_SECURE_COOKIE') }}</td><td class="al-right">{% if S_AL_SECURE_COOKIE %}<span class="al-badge al-badge-ok">{{ lang('AL_DIAG_OK') }}</span>{% else %}<span class="al-badge al-badge-error">{{ lang('AL_DIAG_MISSING') }}</span>{% endif %}</td></tr>
+		<tr><td>Sodium</td><td class="al-right">{% if S_AL_SODIUM %}<span class="al-badge al-badge-ok">{{ lang('AL_DIAG_OK') }}</span>{% else %}<span class="al-badge al-badge-error">{{ lang('AL_DIAG_MISSING') }}</span>{% endif %}</td></tr>
+		<tr><td>{{ lang('AL_TOTP_KEY_FOUND') }}{% if S_TOTP_KEY_FOUND %} <span class="al-muted">({{ lang('AL_TOTP_KEY_SOURCE_' ~ AL_TOTP_KEY_SOURCE|upper) }})</span>{% endif %}</td><td class="al-right">{% if S_TOTP_KEY_FOUND %}<span class="al-badge al-badge-ok">{{ lang('AL_DIAG_OK') }}</span>{% else %}<span class="al-badge al-badge-error">{{ lang('AL_DIAG_MISSING') }}</span>{% endif %}</td></tr>
+		<tr><td>{{ lang('AL_TOTP_KEY_FORMAT') }}</td><td class="al-right">{% if S_TOTP_KEY_VALID %}<span class="al-badge al-badge-ok">{{ lang('AL_DIAG_OK') }}</span>{% else %}<span class="al-badge al-badge-error">{{ lang('AL_DIAG_MISSING') }}</span>{% endif %}</td></tr>
+	</tbody></table></div>
+</section>
+{% endif %}
+
+{# ================================================================ EMAIL #}
+{% if AL_TAB == 'email' %}
+<p class="al-lead">{{ lang('AL_DIAG_HELP') }}</p>
+<form id="advancedlogin_settings" method="post" action="{{ U_ACTION }}">
+<div class="al-columns">
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-envelope fa-fw" aria-hidden="true"></i> {{ lang('AL_MAGIC_TITLE') }} <span class="al-pill {% if S_MAGIC_EFFECTIVE %}al-pill-on{% elseif S_MAGIC_ENABLED %}al-pill-warn{% else %}al-pill-off{% endif %}">{% if S_MAGIC_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_MAGIC_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></h3>
+	<p class="al-muted">{{ lang('AL_MAGIC_REQUIREMENTS') }}</p>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="magic_enabled_label">{{ lang('AL_MAGIC_ENABLE') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="magic_enabled_label">
+			<input type="radio" id="magic_enabled_1" name="magic_enabled" value="1"{% if S_MAGIC_ENABLED %} checked{% endif %}><label for="magic_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="magic_enabled_0" name="magic_enabled" value="0"{% if not S_MAGIC_ENABLED %} checked{% endif %}><label for="magic_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-setting">
+		<div class="al-setting-text"><label class="al-setting-label" for="magic_ttl">{{ lang('AL_MAGIC_TTL') }}</label><span class="al-setting-explain">5–30</span></div>
+		<input class="al-number" type="number" id="magic_ttl" name="magic_ttl" min="5" max="30" value="{{ MAGIC_TTL }}">
+	</div>
+</section>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-hashtag fa-fw" aria-hidden="true"></i> {{ lang('AL_OTP_TITLE') }} <span class="al-pill {% if S_OTP_EFFECTIVE %}al-pill-on{% elseif S_OTP_ENABLED %}al-pill-warn{% else %}al-pill-off{% endif %}">{% if S_OTP_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_OTP_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></h3>
+	<p class="al-muted">{{ lang('AL_OTP_REQUIREMENTS') }}</p>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="otp_enabled_label">{{ lang('AL_OTP_ENABLE') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="otp_enabled_label">
+			<input type="radio" id="otp_enabled_1" name="otp_enabled" value="1"{% if S_OTP_ENABLED %} checked{% endif %}><label for="otp_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="otp_enabled_0" name="otp_enabled" value="0"{% if not S_OTP_ENABLED %} checked{% endif %}><label for="otp_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-setting">
+		<div class="al-setting-text"><label class="al-setting-label" for="otp_ttl">{{ lang('AL_OTP_TTL') }}</label><span class="al-setting-explain">5–15</span></div>
+		<input class="al-number" type="number" id="otp_ttl" name="otp_ttl" min="5" max="15" value="{{ OTP_TTL }}">
+	</div>
+</section>
+</div>
+<div class="al-actions al-sticky"><button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</form>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-check-square-o fa-fw" aria-hidden="true"></i> {{ lang('AL_REQUIREMENTS') }}</h3>
+	<div class="al-table"><table class="al-grid-table"><thead><tr><th>{{ lang('AL_DIAG_REQUIREMENT') }}</th><th class="al-right">{{ lang('AL_DIAG_RESULT') }}</th></tr></thead><tbody>
+		{% for check in email_checks %}<tr><td>{{ check.LABEL }}</td><td class="al-right">{% if check.S_PASSED %}<span class="al-badge al-badge-ok">{{ lang('AL_DIAG_OK') }}</span>{% else %}<span class="al-badge al-badge-error">{{ lang('AL_DIAG_MISSING') }}</span>{% endif %}</td></tr>{% endfor %}
+		<tr><td>{{ lang('AL_DIAG_TRANSPORT') }}</td><td class="al-right"><span class="al-badge al-badge-info">{% if S_AL_DIAG_SMTP %}SMTP{% else %}{{ lang('AL_DIAG_NATIVE_MAIL') }}{% endif %}</span></td></tr>
+	</tbody></table></div>
+	<p class="al-muted">{{ lang('AL_DIAG_DELIVERY_NOTE') }}</p>
+</section>
+{% endif %}
+
+{# ================================================================ GITHUB #}
+{% if AL_TAB == 'github' %}
+<p class="al-lead">{{ lang('AL_OAUTH_REQUIREMENTS') }}</p>
+{% if S_GITHUB_ENABLED and not S_GITHUB_EFFECTIVE %}<div class="al-alert al-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_GITHUB_UNAVAILABLE') }}</p></div>{% endif %}
+<form id="advancedlogin_settings" method="post" action="{{ U_ACTION }}">
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-github fa-fw" aria-hidden="true"></i> GitHub OAuth <span class="al-pill {% if S_GITHUB_EFFECTIVE %}al-pill-on{% elseif S_GITHUB_ENABLED %}al-pill-warn{% else %}al-pill-off{% endif %}">{% if S_GITHUB_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_GITHUB_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></h3>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="github_enabled_label">{{ lang('AL_GITHUB_ENABLE') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="github_enabled_label">
+			<input type="radio" id="github_enabled_1" name="github_enabled" value="1"{% if S_GITHUB_ENABLED %} checked{% endif %}><label for="github_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="github_enabled_0" name="github_enabled" value="0"{% if not S_GITHUB_ENABLED %} checked{% endif %}><label for="github_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-form-grid">
+		<div class="al-field al-field-wide"><label for="github_id">Client ID</label><input type="text" id="github_id" name="github_id" class="al-mono" value="{{ GITHUB_ID|e('html_attr') }}" maxlength="255" autocomplete="off" spellcheck="false"></div>
+		<div class="al-field al-field-wide"><label for="github_secret">Client secret <span class="al-badge {% if GITHUB_SECRET_STATUS == lang('AL_SECRET_SOURCE_NONE') %}al-badge-warn{% else %}al-badge-info{% endif %}">{{ GITHUB_SECRET_STATUS }}</span></label>
+		{% if S_SECRET_STORE %}<input type="password" id="github_secret" name="github_secret" value="" maxlength="512" autocomplete="new-password" placeholder="{{ lang('AL_SECRET_KEEP')|e('html_attr') }}">
+		<label class="al-check"><input type="checkbox" name="github_secret_forget" value="1"> {{ lang('AL_SECRET_FORGET') }}</label>{% else %}<span class="al-muted">{{ lang('AL_SECRET_NEEDS_KEY') }}</span>{% endif %}
+		<div class="al-secret-help">
+			<span class="al-setting-explain">{{ lang('AL_SECRET_HOWTO_INTRO') }}</span>
+			<ol>
+				<li>{{ lang('AL_SECRET_HOWTO_FIELD') }}</li>
+				<li>{{ lang('AL_SECRET_HOWTO_CONFIG') }}<br><code class="al-code">define('ADVANCEDLOGIN_GITHUB_SECRET', '{{ lang('AL_SECRET_PLACEHOLDER') }}');</code></li>
+			</ol>
+			<span class="al-setting-explain">{{ lang('AL_SECRET_HOWTO_PRIORITY') }}</span>
+		</div></div>
+	</div>
+</section>
+<div class="al-actions al-sticky"><button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</form>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-link fa-fw" aria-hidden="true"></i> {{ lang('AL_REDIRECT_URI') }}</h3>
+	<div class="al-copy"><input type="text" id="github_callback_copy" value="{{ GITHUB_CALLBACK|e('html_attr') }}" readonly><button type="button" class="button2" data-al-copy="github_callback_copy" data-al-copied="{{ lang('AL_COPIED')|e('html_attr') }}"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('AL_COPY') }}</button></div>
+</section>
+{% endif %}
+
+{# ================================================================ DISCORD #}
+{% if AL_TAB == 'discord' %}
+<p class="al-lead">{{ lang('AL_OAUTH_REQUIREMENTS') }}</p>
+{% if S_DISCORD_ENABLED and not S_DISCORD_EFFECTIVE %}<div class="al-alert al-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_DISCORD_UNAVAILABLE') }}</p></div>{% endif %}
+<form id="advancedlogin_settings" method="post" action="{{ U_ACTION }}">
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-comments fa-fw" aria-hidden="true"></i> Discord OAuth <span class="al-pill {% if S_DISCORD_EFFECTIVE %}al-pill-on{% elseif S_DISCORD_ENABLED %}al-pill-warn{% else %}al-pill-off{% endif %}">{% if S_DISCORD_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_DISCORD_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></h3>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="discord_enabled_label">{{ lang('AL_DISCORD_ENABLE') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="discord_enabled_label">
+			<input type="radio" id="discord_enabled_1" name="discord_enabled" value="1"{% if S_DISCORD_ENABLED %} checked{% endif %}><label for="discord_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="discord_enabled_0" name="discord_enabled" value="0"{% if not S_DISCORD_ENABLED %} checked{% endif %}><label for="discord_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-form-grid">
+		<div class="al-field al-field-wide"><label for="discord_id">Client ID</label><input type="text" id="discord_id" name="discord_id" class="al-mono" value="{{ DISCORD_ID|e('html_attr') }}" maxlength="255" autocomplete="off" spellcheck="false"></div>
+		<div class="al-field al-field-wide"><label for="discord_secret">Client secret <span class="al-badge {% if DISCORD_SECRET_STATUS == lang('AL_SECRET_SOURCE_NONE') %}al-badge-warn{% else %}al-badge-info{% endif %}">{{ DISCORD_SECRET_STATUS }}</span></label>
+		{% if S_SECRET_STORE %}<input type="password" id="discord_secret" name="discord_secret" value="" maxlength="512" autocomplete="new-password" placeholder="{{ lang('AL_SECRET_KEEP')|e('html_attr') }}">
+		<label class="al-check"><input type="checkbox" name="discord_secret_forget" value="1"> {{ lang('AL_SECRET_FORGET') }}</label>{% else %}<span class="al-muted">{{ lang('AL_SECRET_NEEDS_KEY') }}</span>{% endif %}
+		<div class="al-secret-help">
+			<span class="al-setting-explain">{{ lang('AL_SECRET_HOWTO_INTRO') }}</span>
+			<ol>
+				<li>{{ lang('AL_SECRET_HOWTO_FIELD') }}</li>
+				<li>{{ lang('AL_SECRET_HOWTO_CONFIG') }}<br><code class="al-code">define('ADVANCEDLOGIN_DISCORD_SECRET', '{{ lang('AL_SECRET_PLACEHOLDER') }}');</code></li>
+			</ol>
+			<span class="al-setting-explain">{{ lang('AL_SECRET_HOWTO_PRIORITY') }}</span>
+		</div></div>
+	</div>
+</section>
+<div class="al-actions al-sticky"><button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</form>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-link fa-fw" aria-hidden="true"></i> {{ lang('AL_REDIRECT_URI') }}</h3>
+	<div class="al-copy"><input type="text" id="discord_callback_copy" value="{{ DISCORD_CALLBACK|e('html_attr') }}" readonly><button type="button" class="button2" data-al-copy="discord_callback_copy" data-al-copied="{{ lang('AL_COPIED')|e('html_attr') }}"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('AL_COPY') }}</button></div>
+</section>
+{% endif %}
+
+{# ================================================================ GOOGLE #}
+{% if AL_TAB == 'google' %}
+<p class="al-lead">{{ lang('AL_OAUTH_REQUIREMENTS') }}</p>
+{% if S_GOOGLE_ENABLED and not S_GOOGLE_EFFECTIVE %}<div class="al-alert al-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_GOOGLE_UNAVAILABLE') }}</p></div>{% endif %}
+<form id="advancedlogin_settings" method="post" action="{{ U_ACTION }}">
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-google fa-fw" aria-hidden="true"></i> Google OAuth <span class="al-pill {% if S_GOOGLE_EFFECTIVE %}al-pill-on{% elseif S_GOOGLE_ENABLED %}al-pill-warn{% else %}al-pill-off{% endif %}">{% if S_GOOGLE_EFFECTIVE %}{{ lang('AL_DIAG_AVAILABLE') }}{% elseif S_GOOGLE_ENABLED %}{{ lang('AL_DIAG_BLOCKED') }}{% else %}{{ lang('AL_DIAG_DISABLED') }}{% endif %}</span></h3>
+	<div class="al-setting">
+		<div class="al-setting-text"><span class="al-setting-label" id="google_enabled_label">{{ lang('AL_GOOGLE_ENABLE') }}</span></div>
+		<div class="al-switch" role="radiogroup" aria-labelledby="google_enabled_label">
+			<input type="radio" id="google_enabled_1" name="google_enabled" value="1"{% if S_GOOGLE_ENABLED %} checked{% endif %}><label for="google_enabled_1">{{ lang('YES') }}</label>
+			<input type="radio" id="google_enabled_0" name="google_enabled" value="0"{% if not S_GOOGLE_ENABLED %} checked{% endif %}><label for="google_enabled_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<div class="al-form-grid">
+		<div class="al-field al-field-wide"><label for="google_id">Client ID</label><input type="text" id="google_id" name="google_id" class="al-mono" value="{{ GOOGLE_ID|e('html_attr') }}" maxlength="255" autocomplete="off" spellcheck="false"></div>
+		<div class="al-field al-field-wide"><label for="google_secret">Client secret <span class="al-badge {% if GOOGLE_SECRET_STATUS == lang('AL_SECRET_SOURCE_NONE') %}al-badge-warn{% else %}al-badge-info{% endif %}">{{ GOOGLE_SECRET_STATUS }}</span></label>
+		{% if S_SECRET_STORE %}<input type="password" id="google_secret" name="google_secret" value="" maxlength="512" autocomplete="new-password" placeholder="{{ lang('AL_SECRET_KEEP')|e('html_attr') }}">
+		<label class="al-check"><input type="checkbox" name="google_secret_forget" value="1"> {{ lang('AL_SECRET_FORGET') }}</label>{% else %}<span class="al-muted">{{ lang('AL_SECRET_NEEDS_KEY') }}</span>{% endif %}
+		<div class="al-secret-help">
+			<span class="al-setting-explain">{{ lang('AL_SECRET_HOWTO_INTRO') }}</span>
+			<ol>
+				<li>{{ lang('AL_SECRET_HOWTO_FIELD') }}</li>
+				<li>{{ lang('AL_SECRET_HOWTO_CONFIG') }}<br><code class="al-code">define('ADVANCEDLOGIN_GOOGLE_SECRET', '{{ lang('AL_SECRET_PLACEHOLDER') }}');</code></li>
+			</ol>
+			<span class="al-setting-explain">{{ lang('AL_SECRET_HOWTO_PRIORITY') }}</span>
+		</div></div>
+	</div>
+</section>
+<div class="al-actions al-sticky"><button class="button1" type="submit" name="submit" value="1"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</form>
+<section class="al-card">
+	<h3 class="al-card-title"><i class="icon fa-link fa-fw" aria-hidden="true"></i> {{ lang('AL_REDIRECT_URI') }}</h3>
+	<div class="al-copy"><input type="text" id="google_callback_copy" value="{{ GOOGLE_CALLBACK|e('html_attr') }}" readonly><button type="button" class="button2" data-al-copy="google_callback_copy" data-al-copied="{{ lang('AL_COPIED')|e('html_attr') }}"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('AL_COPY') }}</button></div>
+</section>
+{% endif %}
+
+</main>
+</div>
+</div>
+
+{% INCLUDE 'overall_footer.html' %}
