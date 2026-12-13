@@ -14,6 +14,14 @@ services:
             - [set_audit, ['@mundophpbb.advancedlogin.audit']]
         tags:
             - { name: auth.provider }
+    mundophpbb.advancedlogin.help_listener:
+        class: mundophpbb\advancedlogin\event\help_listener
+        arguments:
+            - '@phpbb.help.manager'
+            - '@language'
+            - '@config'
+        tags:
+            - { name: event.listener }
     mundophpbb.advancedlogin.listener:
         class: mundophpbb\advancedlogin\event\listener
         arguments:

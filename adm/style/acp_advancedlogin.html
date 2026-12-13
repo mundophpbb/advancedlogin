@@ -11,8 +11,7 @@
 		<p>{{ lang('ACP_ADVANCEDLOGIN_EXPLAIN') }}</p>
 	</div>
 	<div class="al-hero-status">
-		{% if S_PROVIDER_ACTIVE %}<span class="al-pill al-pill-on"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('AL_ACTIVE') }}</span>
-		{% else %}<span class="al-pill al-pill-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i> {{ lang('AL_INACTIVE') }}</span>{% endif %}
+		<span class="al-chip"><span class="al-chip-dot{% if not S_PROVIDER_ACTIVE %} al-chip-dot-warn{% endif %}" aria-hidden="true"></span>{% if S_PROVIDER_ACTIVE %}{{ lang('AL_ACTIVE') }}{% else %}{{ lang('AL_INACTIVE') }}{% endif %}</span>
 	</div>
 </header>
 
@@ -31,7 +30,9 @@
 <main class="al-main">
 <div class="al-page-head">
 	<h2><i class="icon {{ AL_TAB_ICON }} fa-fw" aria-hidden="true"></i> {{ AL_TAB_TITLE|e }}</h2>
+	{% if U_AL_HELP %}<a class="button2 al-help-link" href="{{ U_AL_HELP }}"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i> {{ lang('AL_HELP') }}</a>{% endif %}
 </div>
+<div class="al-body">
 {% if not S_PROVIDER_ACTIVE %}<div class="al-alert al-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('AL_PROVIDER_HELP') }}</p></div>{% endif %}
 {# ================================================================ OVERVIEW #}
 {% if AL_TAB == 'overview' %}
@@ -381,6 +382,22 @@
 </section>
 {% endif %}
 
+{# ================================================================ HELP #}
+{% if AL_TAB == 'help' %}
+<p class="al-lead">{{ lang('AL_HELP_INTRO') }}</p>
+<section class="al-card" id="al-help-top">
+	<h3 class="al-card-title"><i class="icon fa-list-ol fa-fw" aria-hidden="true"></i> {{ lang('AL_HELP_CONTENTS') }}</h3>
+	<ol class="al-help-toc" start="2">{% for section in loops.help_sections %}<li><a href="#{{ section.ID }}">{{ section.TITLE }}</a></li>{% endfor %}</ol>
+</section>
+{% for section in loops.help_sections %}
+<section class="al-card al-help-section" id="{{ section.ID }}">
+	<h3 class="al-card-title"><span class="al-badge al-badge-info">{{ section.NUMBER }}</span> {{ section.TITLE }}<a class="al-help-top" href="#al-help-top" title="{{ lang('AL_HELP_TOP')|e('html_attr') }}"><i class="icon fa-arrow-up fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('AL_HELP_TOP') }}</span></a></h3>
+	<div class="al-help-body">{{ section.BODY }}</div>
+</section>
+{% endfor %}
+{% endif %}
+
+</div>
 </main>
 </div>
 </div>

@@ -20,12 +20,25 @@ class main_module
 		$this->tpl_name = 'acp_advancedlogin';
 		$this->page_title = 'ACP_ADVANCEDLOGIN_SETTINGS';
 		add_form_key('advancedlogin_settings');
-		$tabs = ['overview' => 'AL_OVERVIEW', 'general' => 'ACP_ADVANCEDLOGIN_SETTINGS', 'maintenance' => 'AL_CLEANUP_TITLE', 'passkeys' => 'AL_PK_TITLE', 'totp' => 'AL_TOTP_TITLE', 'email' => 'AL_TAB_EMAIL', 'github' => 'GitHub', 'discord' => 'Discord', 'google' => 'Google'];
+		$tabs = ['overview' => 'AL_OVERVIEW', 'general' => 'ACP_ADVANCEDLOGIN_SETTINGS', 'maintenance' => 'AL_CLEANUP_TITLE', 'passkeys' => 'AL_PK_TITLE', 'totp' => 'AL_TOTP_TITLE', 'email' => 'AL_TAB_EMAIL', 'github' => 'GitHub', 'discord' => 'Discord', 'google' => 'Google', 'help' => 'AL_HELP'];
 		$tab = $request->variable('al_tab', 'overview');
 		$tab = isset($tabs[$tab]) ? $tab : 'overview';
 		$this->navigation($tab);
 		$base = $this->u_action;
 		$this->u_action .= '&amp;al_tab=' . $tab;
+
+		// Built-in help: the tutorial, generated into language/*/acp_help.php from docs/tutorial_*.txt.
+		if ($tab === 'help')
+		{
+			$language->add_lang('acp_help', 'mundophpbb/advancedlogin');
+			$number = 2;
+			foreach (explode(',', $language->lang('AL_HELP_SECTIONS')) as $slug)
+			{
+				$template->assign_block_vars('help_sections', ['ID' => 'al-help-' . strtolower($slug), 'NUMBER' => $number++, 'TITLE' => $language->lang('AL_HELP_' . $slug . '_TITLE'), 'BODY' => $language->lang('AL_HELP_' . $slug . '_BODY')]);
+			}
+			$template->assign_vars(['AL_TAB' => 'help', 'U_ACTION' => $this->u_action]);
+			return;
+		}
 
 		if ($tab === 'totp' && ($request->is_set_post('totp_key_generate') || $request->is_set_post('totp_key_save') || $request->is_set_post('totp_key_remove')))
 		{
@@ -227,13 +240,15 @@ class main_module
 		global $language, $template, $phpbb_container;
 		$settings = preg_replace('/(&amp;|&)mode=[a-z_]+/', '$1mode=settings', $this->u_action);
 		$audit = preg_replace('/(&amp;|&)mode=[a-z_]+/', '$1mode=audit', $this->u_action);
-		$icons = ['overview' => 'fa-tachometer', 'general' => 'fa-sliders', 'maintenance' => 'fa-wrench', 'passkeys' => 'fa-key', 'totp' => 'fa-mobile', 'email' => 'fa-envelope', 'github' => 'fa-github', 'discord' => 'fa-comments', 'google' => 'fa-google', 'audit' => 'fa-list-alt'];
+		$icons = ['overview' => 'fa-tachometer', 'general' => 'fa-sliders', 'maintenance' => 'fa-wrench', 'passkeys' => 'fa-key', 'totp' => 'fa-mobile', 'email' => 'fa-envelope', 'github' => 'fa-github', 'discord' => 'fa-comments', 'google' => 'fa-google', 'audit' => 'fa-list-alt', 'help' => 'fa-question-circle'];
 		$groups = [
 			'general' => ['AL_GROUP_GENERAL', ['overview' => 'AL_OVERVIEW', 'general' => 'ACP_ADVANCEDLOGIN_SETTINGS', 'maintenance' => 'AL_CLEANUP_TITLE']],
 			'passwordless' => ['AL_GROUP_PASSWORDLESS', ['passkeys' => 'AL_PK_TITLE', 'totp' => 'AL_TOTP_TITLE', 'email' => 'AL_TAB_EMAIL']],
 			'social' => ['AL_GROUP_SOCIAL', ['github' => 'GitHub', 'discord' => 'Discord', 'google' => 'Google']],
 			'records' => ['AL_GROUP_RECORDS', ['audit' => 'ACP_ADVANCEDLOGIN_AUDIT']],
+			'support' => ['AL_GROUP_SUPPORT', ['help' => 'AL_HELP']],
 		];
+		$topics = ['overview' => 'panel', 'general' => 'email_login', 'maintenance' => 'panel', 'passkeys' => 'passkeys', 'totp' => 'totp', 'email' => 'magic', 'github' => 'github', 'discord' => 'discord', 'google' => 'google', 'audit' => 'audit'];
 		$current_title = '';
 		foreach ($groups as $key => $group)
 		{
@@ -268,6 +283,8 @@ class main_module
 			'AL_TAB_ICON' => $icons[$current] ?? 'fa-cog',
 			'AL_EXT_VERSION' => $version,
 			'U_AL_TAB_BASE' => $settings,
+			// Contextual link to the matching help section.
+			'U_AL_HELP' => isset($topics[$current]) ? $settings . '&amp;al_tab=help#al-help-' . $topics[$current] : '',
 		]);
 	}
 

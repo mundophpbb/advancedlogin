@@ -1,0 +1,752 @@
+[size=200][b]Advanced Login[/b][/size]
+
+[size=150]Tutorial de instalação, configuração e utilização[/size]
+
+[size=110]Versão 2.5.0[/size]
+
+Este tutorial apresenta os procedimentos necessários para instalar e configurar os diferentes métodos de autenticação disponibilizados pela extensão Advanced Login.
+
+O mesmo conteúdo também está dentro da extensão, em [b]ACP > Extensões > Advanced Login > Ajuda[/b], e cada aba do painel tem um botão Ajuda que abre a seção correspondente. As dúvidas mais comuns dos usuários aparecem no FAQ do fórum, em um bloco chamado Login e segurança da conta.
+
+[b][size=150]1. Instalação da extensão[/size][/b]
+
+[list=1]
+[*]Baixe o pacote da extensão.
+[*]Extraia o conteúdo do arquivo ZIP.
+[*]Envie os arquivos para o diretório:
+[code]ext/mundophpbb/advancedlogin/[/code]
+[*]Acesse o Painel de Controle da Administração (ACP).
+[*]Acesse Personalização > Gerenciar extensões.
+[*]Localize Advanced Login.
+[*]Clique em Habilitar.
+[*]Aguarde a conclusão da instalação.
+[/list]
+
+[b][size=150]2. Ativando o provedor de autenticação[/size][/b]
+
+A instalação da extensão não altera automaticamente o provedor de autenticação do fórum.
+
+Para ativá-lo:
+
+[list=1]
+[*]Acesse o ACP.
+[*]Entre na aba Geral.
+[*]Localize Comunicação do cliente.
+[*]Acesse Autenticação.
+[*]Selecione o provedor advancedlogin.
+[*]Salve as configurações.
+[*]Acesse a aba Extensões > Advanced Login.
+[/list]
+
+[b][color=#BF0000]Importante:[/color][/b] mantenha sua sessão administrativa aberta e utilize uma janela anônima do navegador para testar a autenticação.
+
+[b][size=150]3. Conhecendo o painel administrativo[/size][/b]
+
+O ACP do Advanced Login é dividido em abas, organizadas no menu lateral:
+
+[list]
+[*][b]Geral:[/b] Visão geral, Configurações e diagnóstico, Manutenção programada.
+[*][b]Sem senha e 2FA:[/b] Passkeys (WebAuthn), Autenticação em dois fatores (TOTP), Link e código por e-mail.
+[*][b]Login social:[/b] GitHub, Discord e Google.
+[*][b]Registros:[/b] Auditoria de autenticação.
+[*][b]Suporte:[/b] Ajuda (este tutorial).
+[/list]
+
+A [b]Visão geral[/b] mostra o estado de cada método de autenticação:
+
+[list]
+[*][color=#1E7B45][b]Disponível:[/b][/color] o método está habilitado e todos os requisitos foram atendidos.
+[*][color=#9A5B00][b]Bloqueado por requisitos:[/b][/color] o método foi habilitado, mas algum requisito ainda não foi atendido. Abra a aba do método e confira a tabela de requisitos.
+[*][b]Desativado:[/b] o método não foi habilitado.
+[/list]
+
+As opções são ativadas pelos botões [b]Sim / Não[/b]. Cada aba salva apenas as suas próprias opções, por isso clique em [b]Enviar[/b] antes de mudar de aba.
+
+A aba [b]Manutenção programada[/b] mostra quando foi a última limpeza automática. Ela remove links e códigos por e-mail expirados, limites de tentativas vencidos, etapas de login social e de Passkeys expiradas, além dos registros de auditoria e de navegadores reconhecidos que passaram do prazo de retenção. A limpeza roda pelo cron do phpBB, no máximo uma vez por hora; não há nada para configurar nela.
+
+[b][size=150]4. Configurando o HTTPS e os cookies[/size][/b]
+
+Alguns métodos de autenticação exigem configurações adicionais de segurança.
+
+Acesse:
+
+[b]ACP > Geral > Configuração do servidor > Configurações do servidor[/b]
+
+Verifique os seguintes parâmetros:
+
+[list]
+[*]Forçar configurações de URL do servidor: Sim.
+[*]Protocolo do servidor: https://
+[*]Nome do domínio: domínio correto do fórum.
+[*]Porta do servidor: 443, quando utilizada a porta HTTPS padrão.
+[*]Caminho do script: caminho correto da instalação do phpBB.
+[/list]
+
+Em seguida, acesse:
+
+[b]ACP > Geral > Configuração do servidor > Configurações de cookies[/b]
+
+Verifique:
+
+[list]
+[*]Domínio do cookie corretamente configurado.
+[*]Caminho do cookie corretamente configurado.
+[*]Cookie seguro habilitado.
+[/list]
+
+[b][color=#BF8000]Atenção:[/color][/b] não habilite cookies seguros em um fórum que funciona exclusivamente por HTTP. Isso poderá causar problemas de autenticação.
+
+Em localhost, alguns métodos poderão permanecer indisponíveis até que o ambiente HTTPS seja configurado.
+
+[b][size=150]5. Login por nome de usuário ou e-mail[/size][/b]
+
+Este é o método mais simples de configurar.
+
+[list=1]
+[*]Acesse ACP > Extensões > Advanced Login.
+[*]No menu lateral, abra [b]Geral > Configurações e diagnóstico[/b].
+[*]Marque [b]Sim[/b] em Login por e-mail.
+[*]Clique em Enviar.
+[*]Acesse a página de login do fórum.
+[*]Informe seu nome de usuário ou endereço de e-mail.
+[*]Informe sua senha normalmente.
+[/list]
+
+O nome de usuário continuará funcionando mesmo quando a autenticação por e-mail estiver habilitada.
+
+Caso existam contas utilizando o mesmo endereço de e-mail, utilize o nome de usuário para evitar uma autenticação ambígua.
+
+[b][size=150]6. Configurando o Magic Link[/size][/b]
+
+O Magic Link permite entrar no fórum sem digitar uma senha, utilizando um link temporário enviado ao endereço de e-mail cadastrado.
+
+[b]Requisitos[/b]
+
+[list]
+[*]Provedor advancedlogin selecionado.
+[*]Envio de e-mails habilitado.
+[*]Sistema SMTP ou PHP Mail funcionando.
+[*]HTTPS configurado.
+[*]Cookies seguros habilitados.
+[*]Configurações de URL do servidor forçadas.
+[/list]
+
+[b]Configuração[/b]
+
+[list=1]
+[*]Acesse ACP > Extensões > Advanced Login.
+[*]No menu lateral, abra [b]Sem senha e 2FA > Link e código por e-mail[/b].
+[*]No cartão Entrar com link por e-mail, marque [b]Sim[/b] em Habilitar Magic Link.
+[*]Configure o tempo de validade do link (5 a 30 minutos).
+[*]Clique em Enviar.
+[*]Confira a tabela de requisitos, no final da página.
+[/list]
+
+[b]Como utilizar[/b]
+
+[list=1]
+[*]Acesse a página de login do fórum.
+[*]Abaixo do formulário, em [b]Ou entre com:[/b], clique em Entrar com link por e-mail.
+[*]Informe seu endereço de e-mail e clique em [b]Enviar link de acesso[/b].
+[*]Abra a mensagem recebida e clique no link.
+[*]Na página que abrir, clique em [b]Confirmar entrada[/b].
+[/list]
+
+Se preferir, abra [b]Já recebi o e-mail e tenho um token[/b] e cole o token recebido. Também é possível colar o link inteiro; espaços, quebras de linha e letras maiúsculas são ignorados.
+
+O link possui validade limitada e poderá ser utilizado apenas uma vez.
+
+[b][size=150]7. Configurando o código temporário por e-mail (OTP)[/size][/b]
+
+Este método permite entrar no fórum utilizando um código numérico temporário de seis dígitos.
+
+[b]Configuração[/b]
+
+[list=1]
+[*]Acesse ACP > Extensões > Advanced Login.
+[*]No menu lateral, abra [b]Sem senha e 2FA > Link e código por e-mail[/b].
+[*]No cartão Entrar com código por e-mail, marque [b]Sim[/b] em Habilitar código por e-mail.
+[*]Configure o tempo de validade do código (5 a 15 minutos).
+[*]Clique em Enviar.
+[/list]
+
+[b]Como utilizar[/b]
+
+[list=1]
+[*]Acesse a página de login.
+[*]Em [b]Ou entre com:[/b], selecione Entrar com código por e-mail.
+[*]Informe seu endereço de e-mail e clique em [b]Enviar código de acesso[/b].
+[*]Verifique sua caixa de entrada.
+[*]Digite o código recebido na mesma página, que passa a mostrar somente o campo do código.
+[*]Confirme a autenticação.
+[/list]
+
+Espaços no código colado (por exemplo "123 456") são ignorados. Para receber um novo código, clique em [b]Pedir outro código[/b].
+
+O código será invalidado após sua utilização ou expiração.
+
+[b]Qual a diferença entre Magic Link e OTP?[/b]
+
+[list]
+[*][b]Magic Link:[/b] o usuário recebe um link temporário.
+[*][b]OTP:[/b] o usuário recebe um código numérico temporário.
+[/list]
+
+Ambos permitem autenticação sem senha para contas elegíveis. Cada um tem seu próprio botão na tela de login e sua própria página.
+
+[b][size=150]8. Configurando a autenticação em dois fatores (2FA)[/size][/b]
+
+A autenticação em dois fatores utiliza a senha da conta e um código temporário gerado por um aplicativo autenticador.
+
+[b]Preparação do servidor[/b]
+
+A extensão utiliza a biblioteca Sodium do PHP para proteger as chaves secretas e precisa de uma chave de criptografia de 256 bits (64 caracteres hexadecimais).
+
+[list=1]
+[*]Verifique se a extensão [b]sodium[/b] do PHP está ativa. Em hospedagens com cPanel, normalmente ela fica em Selecionar versão do PHP > Extensões. Ela precisa estar ativa na mesma versão de PHP utilizada pelo domínio do fórum.
+[*]Escolha uma das formas abaixo para definir a chave.
+[/list]
+
+[b]Opção A — pelo ACP (recomendado, sem editar arquivos)[/b]
+
+[list=1]
+[*]Acesse ACP > Extensões > Advanced Login > [b]Sem senha e 2FA > Autenticação em dois fatores (TOTP)[/b].
+[*]No cartão [b]Chave de criptografia TOTP[/b], clique em [b]Gerar e salvar chave[/b].
+[*]Se já possuir uma chave (por exemplo, de um backup), cole-a no campo [b]Ou cole uma chave existente[/b] e clique em [b]Salvar chave[/b].
+[*]Abra [b]Exibir chave para backup[/b], clique em [b]Copiar[/b] e guarde a chave em local seguro.
+[/list]
+
+A chave é salva no arquivo [b]store/advancedlogin_totp_key.php[/b], fora do banco de dados. O arquivo é protegido: mesmo que seja aberto pelo navegador, ele não exibe a chave. Inclua esse arquivo nos seus backups.
+
+Se a pasta store/ não tiver permissão de escrita, o ACP avisará. Nesse caso, utilize a Opção B ou peça à hospedagem para liberar a escrita.
+
+Enquanto existirem contas com TOTP ativo ou secrets OAuth salvos pelo ACP, a chave não poderá ser substituída nem removida pelo ACP, para evitar o bloqueio dessas contas.
+
+[b]Opção B — pelo config.php[/b]
+
+[list=1]
+[*]Acesse [b]Sem senha e 2FA > Autenticação em dois fatores (TOTP)[/b].
+[*]Enquanto nenhuma chave estiver configurada, o cartão [b]Chave de criptografia TOTP[/b] exibirá, no item 2, uma linha pronta com uma chave aleatória. Clique em [b]Copiar[/b].
+[*]Abra o arquivo [b]config.php[/b], na raiz do fórum, pelo gerenciador de arquivos da hospedagem ou por FTP.
+[*]Cole a linha logo abaixo da linha [b]$acm_type[/b] e salve o arquivo.
+[*]Recarregue a página do ACP e confira a tabela de requisitos.
+[/list]
+
+O final do config.php deverá ficar semelhante a este exemplo:
+
+[code]$acm_type = 'phpbb\\cache\\driver\\file';
+define('ADVANCEDLOGIN_TOTP_KEY', 'SUA_CHAVE_DE_64_CARACTERES');
+
+@define('PHPBB_INSTALLED', true);
+@define('PHPBB_ENVIRONMENT', 'production');[/code]
+
+[b][color=#BF0000]Atenção:[/color][/b] a linha precisa começar com [b]define([/b] e terminar com [b]);[/b]. Uma linha incompleta, como [b]'ADVANCEDLOGIN_TOTP_KEY', '...';[/b], provoca um erro "Parse error" e tira o fórum do ar até ser corrigida.
+
+A cada carregamento da página, o ACP mostra uma chave diferente. Utilize apenas uma e mantenha-a.
+
+[b]Opção C — pela variável de ambiente do servidor[/b]
+
+Caso tenha acesso ao terminal do servidor, gere a chave com:
+
+[code]php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'[/code]
+
+Configure o resultado na variável de ambiente:
+
+[code]ADVANCEDLOGIN_TOTP_KEY[/code]
+
+Exemplos:
+
+[list]
+[*][b]PHP-FPM:[/b] env[ADVANCEDLOGIN_TOTP_KEY] = sua_chave (no arquivo do pool, seguido de reinício do PHP-FPM).
+[*][b]Apache:[/b] SetEnv ADVANCEDLOGIN_TOTP_KEY sua_chave (no VirtualHost ou no .htaccess).
+[*][b]Nginx:[/b] fastcgi_param ADVANCEDLOGIN_TOTP_KEY sua_chave;
+[/list]
+
+Se a chave estiver definida em mais de um lugar, a ordem de prioridade é: variável de ambiente, config.php e, por último, a chave salva pelo ACP. O cartão da chave e a tabela de requisitos informam de onde ela está sendo lida.
+
+[b][color=#BF0000]IMPORTANTE:[/color][/b]
+
+[list]
+[*]Não publique a chave de criptografia.
+[*]Não envie a chave para outras pessoas.
+[*]Não coloque a chave em um repositório público.
+[*]Mantenha uma cópia segura da chave.
+[*]Não altere ou regenere a chave sem um procedimento adequado de recuperação ou migração.
+[/list]
+
+A perda ou alteração dessa chave impedirá a utilização das chaves TOTP já cadastradas e dos secrets OAuth salvos pelo ACP.
+
+[b]Configuração pelo ACP[/b]
+
+[list=1]
+[*]Acesse [b]Sem senha e 2FA > Autenticação em dois fatores (TOTP)[/b].
+[*]Confira na tabela de requisitos: HTTPS, cookies seguros, Sodium, chave TOTP definida e formato da chave.
+[*]Marque [b]Sim[/b] em Permitir novos cadastros TOTP.
+[*]Clique em Enviar.
+[/list]
+
+[b]Configuração pelo usuário[/b]
+
+[list=1]
+[*]Acesse o Painel de Controle do Usuário (UCP).
+[*]Entre em Segurança da conta.
+[*]Selecione Autenticação em dois fatores.
+[*]Abra seu aplicativo autenticador.
+[*]Adicione uma nova conta.
+[*]Escaneie o QR Code apresentado pela extensão ou utilize a chave manual.
+[*]Informe sua senha atual.
+[*]Informe o código gerado pelo aplicativo.
+[*]Confirme a ativação.
+[/list]
+
+A partir desse momento, o login exigirá a senha e o código do autenticador.
+
+O campo [b]Código do autenticador[/b] aparece na tela de login somente enquanto os cadastros TOTP estiverem permitidos ou existir alguma conta com TOTP ativo. Usuários sem TOTP podem deixar o campo em branco.
+
+O campo não é adicionado ao login rápido da página inicial do fórum. Quem tem TOTP ativo e entra por ali é levado para a página de login completa, com uma mensagem explicando o motivo, sem gastar uma das tentativas de código.
+
+[b]Aplicativos compatíveis[/b]
+
+[list]
+[*]Google Authenticator.
+[*]Microsoft Authenticator.
+[*]Authy.
+[*]Aegis Authenticator.
+[*]Outros aplicativos compatíveis com TOTP.
+[/list]
+
+[b][size=150]9. Códigos de recuperação[/size][/b]
+
+Os códigos de recuperação são fundamentais caso você perca o acesso ao aplicativo autenticador.
+
+[list=1]
+[*]Acesse UCP > Segurança da conta.
+[*]Entre em Autenticação em dois fatores.
+[*]Localize Códigos de recuperação.
+[*]Confirme as credenciais solicitadas.
+[*]Gere os códigos.
+[*]Copie ou baixe os códigos.
+[*]Guarde-os em um local seguro.
+[/list]
+
+Cada código poderá ser utilizado apenas uma vez.
+
+Ao gerar novos códigos, todos os códigos anteriores serão invalidados.
+
+[b]Como recuperar o acesso[/b]
+
+[list=1]
+[*]Informe seu nome de usuário ou e-mail.
+[*]Informe sua senha.
+[*]No campo do autenticador, informe um código de recuperação.
+[*]Efetue o login.
+[/list]
+
+Caso precise desativar o autenticador antigo, utilize as opções disponíveis no UCP. Poderá ser necessário outro código de recuperação válido.
+
+[b][color=#BF8000]Recomendação:[/color][/b] não armazene seus códigos de recuperação no mesmo dispositivo utilizado como único autenticador.
+
+[b][size=150]10. Login social: onde guardar o Client Secret[/size][/b]
+
+Os provedores Google, GitHub e Discord utilizam dois dados:
+
+[list]
+[*][b]Client ID:[/b] identificador público da aplicação. É informado no campo Client ID do ACP.
+[*][b]Client Secret:[/b] senha da aplicação. Nunca deve ser colocado no campo Client ID.
+[/list]
+
+O Client Secret pode ser guardado de uma das duas formas, explicadas também logo abaixo do campo no ACP:
+
+[list=1]
+[*][b]Pelo campo do ACP:[/b] cole o secret no campo Client secret e clique em Enviar. Ele será salvo criptografado no banco de dados. Esta opção requer a chave TOTP configurada (seção 8), que pode ser gerada pelo próprio ACP. Depois de salvo, o campo volta a aparecer vazio. Deixe-o em branco para manter o valor, digite outro para trocar ou marque Remover secret salvo.
+[*][b]Pelo config.php:[/b] adicione a linha correspondente ao provedor, abaixo da chave TOTP:
+[code]define('ADVANCEDLOGIN_GOOGLE_SECRET', 'seu secret');
+define('ADVANCEDLOGIN_GITHUB_SECRET', 'seu secret');
+define('ADVANCEDLOGIN_DISCORD_SECRET', 'seu secret');[/code]
+[/list]
+
+Também é possível utilizar variáveis de ambiente do servidor com esses mesmos nomes.
+
+Se o secret estiver definido em mais de um lugar, a ordem de prioridade é: variável de ambiente, config.php e, por último, ACP. O indicador ao lado de [b]Client secret[/b] mostra qual está em uso: ambiente do servidor, config.php ou salvo aqui (criptografado).
+
+A [b]Redirect URI[/b] de cada provedor aparece no final da aba correspondente, com um botão [b]Copiar[/b]. Ela deve ser cadastrada exatamente como apresentada.
+
+[b][color=#BF8000]Atenção:[/color][/b] se um secret for exposto (por exemplo, em uma captura de tela), gere um novo no site do provedor e substitua o antigo.
+
+[b][size=150]11. Configurando a autenticação Google[/size][/b]
+
+[list=1]
+[*]Acesse [url=https://console.cloud.google.com/]Google Cloud Console[/url].
+[*]Crie ou selecione um projeto.
+[*]Configure a tela de consentimento OAuth.
+[*]Crie um cliente OAuth do tipo Aplicativo da Web.
+[*]No ACP, abra [b]Login social > Google[/b] e copie a Redirect URI.
+[*]Cadastre essa URI em URIs de redirecionamento autorizados.
+[*]Copie o Client ID e informe-o no campo Client ID do ACP.
+[*]Guarde o Client Secret no campo do ACP ou no config.php (seção 10).
+[*]Marque [b]Sim[/b] em Habilitar autenticação Google.
+[*]Clique em Enviar.
+[/list]
+
+Caso a aplicação Google esteja em modo de testes, poderá ser necessário cadastrar os usuários autorizados a utilizá-la.
+
+[b][size=150]12. Configurando a autenticação GitHub[/size][/b]
+
+[list=1]
+[*]Acesse sua conta GitHub.
+[*]Acesse [url=https://github.com/settings/developers]Developer Settings[/url].
+[*]Entre em OAuth Apps.
+[*]Crie um novo OAuth App.
+[*]Informe o nome da aplicação.
+[*]Em Homepage URL, informe o endereço do fórum com [b]https://[/b].
+[*]No ACP, abra [b]Login social > GitHub[/b] e copie a Redirect URI.
+[*]Informe essa URI em Authorization callback URL.
+[*]Registre a aplicação.
+[*]Copie o Client ID (o valor exibido em "Client ID", no topo da página do aplicativo) e informe-o no campo Client ID do ACP.
+[*]Clique em Generate a new client secret e guarde o secret no campo do ACP ou no config.php (seção 10).
+[*]Marque [b]Sim[/b] em Habilitar autenticação GitHub.
+[*]Clique em Enviar.
+[/list]
+
+[b][size=150]13. Configurando a autenticação Discord[/size][/b]
+
+[list=1]
+[*]Acesse [url=https://discord.com/developers/applications]Discord Developer Portal[/url].
+[*]Crie uma nova aplicação.
+[*]Acesse a área OAuth2.
+[*]No ACP, abra [b]Login social > Discord[/b] e copie a Redirect URI.
+[*]Cadastre essa URI em Redirects.
+[*]Copie o Client ID e informe-o no campo Client ID do ACP.
+[*]Obtenha o Client Secret e guarde-o no campo do ACP ou no config.php (seção 10).
+[*]Marque [b]Sim[/b] em Habilitar autenticação Discord.
+[*]Clique em Enviar.
+[/list]
+
+Não é necessário criar um bot Discord exclusivamente para utilizar esse método de autenticação.
+
+[b][size=150]14. Vinculando contas externas[/size][/b]
+
+Por segurança, a extensão não vincula automaticamente uma conta externa apenas porque o endereço de e-mail coincide com uma conta do fórum.
+
+O usuário deverá realizar a vinculação explicitamente.
+
+[list=1]
+[*]Entre normalmente na sua conta do fórum.
+[*]Acesse o UCP.
+[*]Entre em Segurança da conta.
+[*]Selecione Contas vinculadas.
+[*]Escolha Google, GitHub ou Discord.
+[*]Confirme sua senha.
+[*]Autorize a conexão com o provedor escolhido.
+[*]Confirme o estado da vinculação.
+[/list]
+
+Após concluir a vinculação, o botão do respectivo provedor poderá ser utilizado na página de login, em [b]Ou entre com:[/b].
+
+[b][color=#BF8000]Contas que não podem utilizar o login social:[/color][/b] contas com autenticação em dois fatores ativa e contas com permissões de administração ou moderação (incluindo o fundador). Essas contas continuam entrando com usuário e senha. Para testar, utilize uma conta comum do grupo Usuários registrados.
+
+[b][size=150]15. Gerenciamento de sessões[/size][/b]
+
+Acesse:
+
+[b]UCP > Segurança da conta > Sessões ativas[/b]
+
+Nesta área será possível:
+
+[list]
+[*]Identificar a sessão atual.
+[*]Visualizar outras sessões.
+[*]Consultar informações sobre navegador e IP.
+[*]Consultar a última atividade.
+[*]Encerrar uma sessão remota.
+[*]Encerrar todas as outras sessões.
+[/list]
+
+Ao encerrar sessões remotas, as chaves de login automático da conta também serão revogadas.
+
+A sessão atual será preservada.
+
+[b][size=150]16. Reconhecimento de navegadores[/size][/b]
+
+O administrador deverá habilitar o reconhecimento de navegadores em [b]ACP > Advanced Login > Geral > Configurações e diagnóstico[/b], no cartão Reconhecimento de navegadores, onde também define por quantos dias os registros serão mantidos.
+
+O usuário poderá consultar os registros em:
+
+[b]UCP > Segurança da conta > Navegadores reconhecidos[/b]
+
+A extensão utiliza identificadores aleatórios para reconhecer navegadores utilizados em visitas autenticadas.
+
+[list]
+[*]Data do primeiro reconhecimento.
+[*]Data da última atividade registrada.
+[*]Identificação do navegador atual.
+[*]Remoção individual dos registros.
+[/list]
+
+O reconhecimento não substitui a autenticação e não dispensa o segundo fator.
+
+A remoção de um navegador reconhecido não encerra automaticamente suas sessões.
+
+[b][size=150]17. Configurando os alertas de segurança[/size][/b]
+
+[b]Pelo administrador[/b]
+
+[list=1]
+[*]Acesse ACP > Extensões > Advanced Login.
+[*]Abra [b]Geral > Configurações e diagnóstico[/b].
+[*]No cartão Alertas de segurança, marque [b]Sim[/b].
+[*]Clique em Enviar.
+[/list]
+
+[b]Pelo usuário[/b]
+
+[list=1]
+[*]Acesse UCP > Segurança da conta.
+[*]Entre em Alertas de segurança.
+[*]Selecione os eventos sobre os quais deseja receber notificações.
+[*]Salve as preferências.
+[/list]
+
+Os alertas dependem do funcionamento do sistema de e-mails do phpBB.
+
+As notificações de reconhecimento de navegadores também dependem da ativação desse recurso.
+
+[b][size=150]18. Configurando a auditoria de autenticação[/size][/b]
+
+[list=1]
+[*]Acesse ACP > Extensões > Advanced Login.
+[*]No menu lateral, abra [b]Registros > Auditoria de autenticação[/b].
+[*]Marque [b]Sim[/b] em Habilitar auditoria.
+[*]Decida se deseja armazenar IP e informações do navegador.
+[*]Configure a retenção dos registros (1 a 365 dias).
+[*]Clique em Enviar.
+[/list]
+
+O administrador poderá utilizar os filtros por resultado e por método (incluindo login por Passkey) para acompanhar as tentativas de autenticação.
+
+A auditoria não armazena senhas, códigos temporários ou chaves secretas.
+
+Os resultados apresentados correspondem às etapas de validação realizadas pela extensão e nem sempre representam a confirmação de criação de uma sessão.
+
+[b][size=150]19. Passkeys (WebAuthn)[/size][/b]
+
+As Passkeys representam uma alternativa moderna aos métodos tradicionais de autenticação.
+
+A tecnologia permite utilizar os mecanismos de segurança do próprio dispositivo, como impressão digital, reconhecimento facial, PIN ou uma chave física, para entrar no fórum sem digitar usuário nem senha.
+
+[b]Requisitos[/b]
+
+[list]
+[*]PHP 8.0 ou superior.
+[*]OpenSSL disponível.
+[*]HTTPS.
+[*]Cookies seguros.
+[*]Domínio corretamente configurado (não funciona com endereço IP).
+[*]Navegador compatível com WebAuthn.
+[*]Biblioteca WebAuthn inicializada corretamente.
+[/list]
+
+[b]Configuração pelo administrador[/b]
+
+[list=1]
+[*]Acesse ACP > Extensões > Advanced Login.
+[*]No menu lateral, abra [b]Sem senha e 2FA > Passkeys (WebAuthn)[/b].
+[*]Confira a tabela de requisitos.
+[*]Marque [b]Sim[/b] em Permitir novos cadastros de Passkeys.
+[*]Marque [b]Sim[/b] em Permitir login com Passkeys.
+[*]Clique em Enviar.
+[/list]
+
+As duas opções são independentes. É possível liberar primeiro apenas o cadastro, para que os usuários registrem suas chaves, e habilitar o login depois. Nesse caso, a Visão geral mostra o método como [b]Somente cadastro[/b].
+
+[b]Cadastro pelo usuário[/b]
+
+[list=1]
+[*]Acesse o UCP.
+[*]Entre em Segurança da conta.
+[*]Selecione Chaves de acesso (Passkeys).
+[*]No painel [b]Cadastrar nova chave de acesso[/b], dê um nome para a chave (por exemplo "Celular" ou "Notebook do trabalho"; até 60 caracteres: letras, inclusive acentuadas, números, espaços, ponto, sublinhado ou hífen).
+[*]Informe sua senha atual do fórum e clique em [b]Continuar[/b].
+[*]Na caixa destacada que aparece, clique em [b]Criar chave de acesso[/b].
+[*]Confirme no dispositivo (digital, rosto, PIN ou chave de segurança).
+[/list]
+
+A senha e o nome são verificados antes de o dispositivo criar a chave. Assim, uma senha digitada errado não deixa uma chave "órfã" no dispositivo.
+
+O usuário poderá cadastrar até dez credenciais. Cada chave aparece em uma linha, com o nome, a data de criação e o último uso. O botão [b]Remover[/b] pede a senha somente depois de clicado.
+
+Em navegadores compatíveis com a WebAuthn Signal API (Chrome e Edge 132 ou superior), chaves removidas ou desconhecidas pelo fórum também deixam de aparecer no gerenciador de senhas do navegador.
+
+[b]Como entrar com uma Passkey[/b]
+
+[list=1]
+[*]Acesse a página de login do fórum.
+[*]Em [b]Ou entre com:[/b], clique em [b]Entrar com chave de acesso (Passkey)[/b].
+[*]Se desejar, marque Lembrar de mim.
+[*]Clique em [b]Usar chave de acesso[/b].
+[*]Escolha a chave oferecida pelo navegador e confirme no dispositivo (digital, rosto, PIN ou chave física).
+[/list]
+
+Não é necessário informar o nome de usuário: o navegador apresenta as chaves cadastradas para o fórum.
+
+[b][color=#BF8000]Atenção:[/color][/b]
+
+[list]
+[*]O login por Passkeys está disponível em caráter experimental. Mantenha sempre a senha da conta como forma alternativa de acesso.
+[*]Contas com autenticação em dois fatores ativa e contas com permissões de administração ou moderação não podem utilizar Passkeys.
+[*]As credenciais ficam associadas ao domínio utilizado durante o cadastro. Uma credencial cadastrada em um domínio de testes não funcionará em outro domínio.
+[/list]
+
+[b][size=150]20. Solução de problemas[/size][/b]
+
+[b]Um método aparece como "Bloqueado por requisitos"[/b]
+
+Abra a aba do método no ACP e confira a tabela de requisitos. Os itens marcados como [b]Não atendido[/b] indicam o que precisa ser ajustado.
+
+[b]Magic Link ou OTP aparece como indisponível[/b]
+
+Verifique:
+
+[list]
+[*]Se o provedor advancedlogin está selecionado.
+[*]Se o envio de e-mails está habilitado.
+[*]Se o HTTPS está corretamente configurado.
+[*]Se os cookies seguros estão habilitados.
+[*]Se as configurações de URL do servidor estão sendo forçadas.
+[*]Se a chave interna de segurança está disponível.
+[*]Se o fórum está habilitado.
+[*]Se o método de autenticação está habilitado.
+[/list]
+
+[b]Não recebo os e-mails[/b]
+
+[list]
+[*]Verifique as configurações SMTP ou PHP Mail.
+[*]Verifique a pasta de spam.
+[*]Verifique o endereço de e-mail cadastrado.
+[*]Verifique os registros de erros do phpBB.
+[*]Verifique a fila de mensagens.
+[*]Confira os limites de solicitações.
+[/list]
+
+O diagnóstico da extensão verifica as configurações, mas não garante a entrega efetiva de mensagens pelo servidor de e-mail.
+
+[b]O provedor OAuth aparece como indisponível[/b]
+
+[list]
+[*]Confira se o campo Client ID contém o Client ID, e não o Client Secret.
+[*]Confira o indicador ao lado de Client secret. Se mostrar "não definido", o secret não foi salvo no ACP nem encontrado no config.php.
+[*]Verifique a disponibilidade da biblioteca cURL.
+[*]Verifique as configurações HTTPS e de cookies seguros.
+[/list]
+
+[b]Erro de redirecionamento OAuth[/b]
+
+[list]
+[*]Confira se a Redirect URI cadastrada no provedor é exatamente igual à exibida no ACP.
+[*]Confira o Client ID e o Client Secret.
+[*]Verifique se o endereço do fórum utiliza https://.
+[/list]
+
+[b]O vínculo com Google, GitHub ou Discord falha após informar a senha[/b]
+
+Verifique se a conta não possui autenticação em dois fatores ativa nem permissões de administração ou moderação. Teste com uma conta comum.
+
+[b]O secret salvo no ACP aparece como "não pode ser lido"[/b]
+
+A chave TOTP foi alterada ou removida (no config.php, no ambiente do servidor ou no arquivo store/advancedlogin_totp_key.php). Restaure a chave anterior a partir do backup ou informe o secret novamente no campo do ACP.
+
+[b]Não consigo cadastrar o autenticador TOTP[/b]
+
+[list]
+[*]Verifique a disponibilidade da biblioteca Sodium.
+[*]Verifique se a chave TOTP está definida e possui 64 caracteres hexadecimais (tabela de requisitos do ACP).
+[*]Verifique se os novos cadastros estão habilitados.
+[*]Confira a sincronização de horário do dispositivo e do servidor.
+[*]Inicie novamente o cadastro caso a solicitação tenha expirado.
+[/list]
+
+[b]O fórum exibe "Parse error" no config.php[/b]
+
+A linha adicionada ao config.php está incompleta. Ela deve ter exatamente o formato:
+
+[code]define('ADVANCEDLOGIN_TOTP_KEY', 'SUA_CHAVE');[/code]
+
+Corrija a linha pelo gerenciador de arquivos ou por FTP. Se preferir, remova-a temporariamente para que o fórum volte a funcionar.
+
+[b]O campo "Código do autenticador" aparece no login sem que eu utilize TOTP[/b]
+
+O campo é exibido enquanto os cadastros TOTP estiverem permitidos ou enquanto existir alguma conta com TOTP ativo. Desative o cadastro no ACP e remova o TOTP das contas de teste. Após limpar o cache, o campo deixará de aparecer em até cinco minutos.
+
+[b]Não consigo cadastrar uma Passkey[/b]
+
+[list]
+[*]Verifique a versão do PHP.
+[*]Verifique a disponibilidade do OpenSSL.
+[*]Confira a tabela de requisitos da aba Passkeys.
+[*]Verifique o HTTPS e os cookies seguros.
+[*]Confira se o cadastro está habilitado.
+[*]Utilize um navegador compatível.
+[*]Verifique se a conta não possui TOTP ativo nem permissões de administração ou moderação.
+[*]Leia a mensagem exibida: ela indica se a senha está incorreta, se o nome é inválido, se houve tentativas demais (aguarde 5 minutos) ou se o cadastro expirou ou foi iniciado em outra aba.
+[*]Se o navegador não criar a chave, a confirmação pode ter sido cancelada, o tempo pode ter acabado ou o dispositivo já tem uma chave desta conta neste fórum.
+[/list]
+
+[b]Não consigo entrar com uma Passkey[/b]
+
+[list]
+[*]Confira se a opção Permitir login com Passkeys está marcada como Sim e se o método aparece como Disponível na Visão geral.
+[*]Verifique se a credencial foi cadastrada no mesmo domínio que está sendo utilizado agora.
+[*]Verifique se a credencial ainda aparece em UCP > Segurança da conta > Chaves de acesso (Passkeys).
+[*]Recarregue a página de login e tente novamente: cada tentativa vale por cinco minutos.
+[*]Após muitas tentativas seguidas, aguarde alguns minutos.
+[*]Se a mensagem disser que a chave não está cadastrada neste fórum, o cadastro não foi concluído ou a chave foi removida no UCP. Entre com a senha, cadastre uma nova chave e apague a antiga no gerenciador de senhas do navegador.
+[*]Contas de administradores, moderadores ou com verificação em duas etapas sempre entram com a senha.
+[/list]
+
+[b][size=150]21. Atualizando a extensão[/size][/b]
+
+Antes de realizar uma atualização, faça um backup dos arquivos e do banco de dados.
+
+[list=1]
+[*]Mantenha uma sessão administrativa aberta.
+[*]Retorne temporariamente ao provedor de autenticação Db.
+[*]Desabilite a extensão.
+[*]Substitua os arquivos pela nova versão.
+[*]Habilite novamente a extensão.
+[*]Aguarde a execução das migrations.
+[*]Selecione novamente o provedor advancedlogin.
+[*]Limpe o cache do phpBB.
+[*]Realize os testes de autenticação.
+[/list]
+
+[b][color=#BF0000]Não utilize a opção Excluir dados durante uma atualização.[/color][/b]
+
+A exclusão dos dados poderá remover configurações, credenciais e registros associados à extensão.
+
+[b][color=#BF8000]Não esqueça de desabilitar e habilitar novamente:[/color][/b] as migrations, que criam as novas opções e tabelas, só são executadas nesse momento. Substituir os arquivos com a extensão habilitada pode deixar opções faltando ou nomes de menu incorretos no ACP.
+
+Caso existam contas protegidas por TOTP, considere realizar a manutenção em um ambiente de acesso restrito, pois a troca temporária do provedor poderá desativar essa proteção.
+
+[b][size=150]22. Recomendações finais de segurança[/size][/b]
+
+[list]
+[*]Realize os primeiros testes em localhost ou em um fórum de desenvolvimento.
+[*]Habilite os métodos de autenticação gradualmente.
+[*]Teste inicialmente com uma conta comum.
+[*]Não utilize sua conta de fundador como primeira conta de teste.
+[*]Mantenha backups atualizados, incluindo o arquivo store/advancedlogin_totp_key.php quando a chave TOTP for gerada pelo ACP.
+[*]Proteja as chaves de criptografia e os segredos OAuth.
+[*]Não publique capturas de tela com o Client Secret, a chave TOTP ou o conteúdo do config.php.
+[*]Guarde os códigos de recuperação em local seguro.
+[*]Utilize HTTPS com certificado válido.
+[*]Mantenha o PHP e o phpBB atualizados.
+[*]Verifique regularmente os registros de auditoria.
+[*]Não disponibilize métodos experimentais em produção sem testes adequados.
+[/list]
+
+[size=150][b]Advanced Login[/b][/size]
+Uma nova experiência de autenticação e segurança para phpBB.
+
+[b]Desenvolvido por Mundo phpBB[/b]
+[url=https://mundophpbb.com.br]https://mundophpbb.com.br[/url]
