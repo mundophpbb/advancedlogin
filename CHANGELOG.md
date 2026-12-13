@@ -1,3 +1,24 @@
+## 2.5.1
+
+New ACP look, shared with Mundophpbb Style Editor.
+
+- Light workspace header with a status chip (green dot when Advanced Login is the active provider, amber when it is not) instead of the blue gradient banner.
+- Sidebar navigation in the Style Editor file-list style: icon tiles, hover highlight and a left accent bar on the current tab.
+- Each tab is one panel with a title bar; cards have a header strip, flat borders and no shadows.
+- Notices use the left-bar style, status pills use coloured dots, and Save sits in a control bar.
+- Flat buttons, inputs and tables matching the Style Editor.
+- Same settings, forms and field names; no PHP or database changes.
+
+## 2.5.0
+
+Built-in help and FAQ.
+
+- New ACP tab Support > Help with the full tutorial in Portuguese and English: table of contents and 21 sections (provider, panel, HTTPS and cookies, every sign-in method, recovery codes, OAuth secrets, linking, sessions, browsers, alerts, audit, passkeys, troubleshooting, updating and security recommendations).
+- A Help button at the top of every ACP tab, including the audit page, opens the matching section.
+- A "Sign-in and account security" block in the board FAQ (faq.php) when Advanced Login is the active provider. It only lists questions for the methods the administrator enabled (email login, email link, email code, two-factor and recovery codes, passkeys, social sign-in, recognized browsers, security alerts), plus active sessions and why some accounts cannot use social sign-in or passkeys.
+- docs/ folder with the BBCode tutorials (Portuguese and English, updated for 2.4.2: two-step passkey registration, accented passkey names, separate email link and email code pages, the authenticator field kept out of the index quick login, and the Scheduled maintenance tab) and docs/build_help.py, which regenerates the ACP help language files from them.
+- No database migration.
+
 ## 2.4.2
 
 Passkeys: fixes a second account (or a second try) ending with "Passkey sign-in failed" after a registration that seemed to work.

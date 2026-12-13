@@ -1,6 +1,19 @@
-# Advanced Login 2.4.2
+# Advanced Login 2.5.0
 
 A phpBB 3.3.x extension for username or email login. PHP 7.4 or later is required. A migration installs the ACP module and configuration. No core file edits are required.
+
+## Help and documentation
+
+The ACP has a Support > Help tab with the full tutorial, and every ACP tab has a Help button that opens the matching section. When Advanced Login is the active provider, the board FAQ gets a "Sign-in and account security" block listing only the methods that are enabled.
+
+The help text lives in `language/*/acp_help.php`, generated from the BBCode tutorials in `docs/`. After editing a tutorial, rebuild with:
+
+```
+python3 docs/build_help.py docs/tutorial_pt_br.txt language/pt_br/acp_help.php
+python3 docs/build_help.py docs/tutorial_en.txt language/en/acp_help.php
+```
+
+The FAQ answers are in `language/*/help_faq.php`.
 
 ## Installation
 
