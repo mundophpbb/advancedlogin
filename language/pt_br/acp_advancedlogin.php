@@ -196,4 +196,9 @@ $lang = array_merge($lang ?? [], [
 	'AL_DISCORD_SECRET_HELP' => 'Configure ADVANCEDLOGIN_DISCORD_SECRET no ambiente do servidor ou adicione define(\'ADVANCEDLOGIN_DISCORD_SECRET\', \'seu secret\'); ao config.php do phpBB. HTTPS, cookies seguros e cURL do PHP são necessários.',
 
 
+	'AL_GROUP_SUPPORT' => 'Suporte',
+	'AL_HELP' => 'Ajuda',
+	'AL_HELP_INTRO' => 'Guia passo a passo de todos os métodos de login e configurações da extensão. O botão Ajuda no topo de cada aba abre a seção correspondente.',
+	'AL_HELP_CONTENTS' => 'Índice',
+	'AL_HELP_TOP' => 'Voltar ao índice',
 ]);
